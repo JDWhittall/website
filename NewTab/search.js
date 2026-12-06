@@ -43,13 +43,17 @@ export function initializeSearch(defaultName) {
         toolbar.append(button);
     }
     selectProvider(defaultName);
-    query.addEventListener("keydown", event => {
-        if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    document.addEventListener("keydown", event => {
+        if (event.isComposing || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+            || event.getModifierState("AltGraph") || document.querySelector("dialog[open]")) return;
+        const key = event.key.toLowerCase();
+        if (key !== "q" && key !== "e") return;
         event.preventDefault();
-        const direction = event.key === "ArrowDown" ? 1 : -1;
+        if (event.repeat) return;
+        const direction = key === "e" ? 1 : -1;
         const next = (selected + direction + providers.length) % providers.length;
         selectProvider(providers[next].name);
+        query.focus();
     });
     if (matchMedia("(pointer: fine)").matches) query.focus();
 }

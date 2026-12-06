@@ -13,6 +13,45 @@ let chosenIcon;
 let previousRemoval;
 let visibleOrder = [];
 let position = 0;
+let draggedTile = null;
+
+function enableReordering(tile, site, neighbors) {
+    tile.draggable = true;
+    tile.ondragstart = event => {
+        draggedTile = tile;
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", site.id);
+        tile.classList.add("dragging");
+    };
+    tile.ondragend = () => {
+        draggedTile = null;
+        tile.classList.remove("dragging");
+        document.querySelector(".drop-target")?.classList.remove("drop-target");
+    };
+    tile.ondragover = event => {
+        if (draggedTile === tile || draggedTile?.parentElement !== tile.parentElement) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        tile.classList.add("drop-target");
+    };
+    tile.ondragleave = event => {
+        if (!tile.contains(event.relatedTarget)) tile.classList.remove("drop-target");
+    };
+    tile.ondrop = event => {
+        if (draggedTile === tile || draggedTile?.parentElement !== tile.parentElement) return;
+        event.preventDefault();
+        const from = neighbors.indexOf(event.dataTransfer.getData("text/plain"));
+        if (from < 0) return;
+        const visible = layout.sites.filter(item => neighbors.includes(item.id));
+        const [moved] = visible.splice(from, 1);
+        visible.splice(neighbors.indexOf(site.id), 0, moved);
+        // Fill only this list's slots, keeping unrelated shortcuts in their original positions.
+        let index = 0;
+        const sites = layout.sites.map(item => neighbors.includes(item.id) ? visible[index++] : item);
+        draggedTile = null;
+        save({ ...layout, sites }, moved.name + " moved.");
+    };
+}
 
 function save(next, message = "") {
     try {
@@ -31,14 +70,17 @@ function save(next, message = "") {
 function makeTile(site, neighbors) {
     const tile = document.createElement(editing ? "button" : "a");
     tile.className = "tile";
+    tile.title = site.name;
     if (editing) {
         tile.onclick = () => openEditor(site, neighbors);
+        enableReordering(tile, site, neighbors);
     } else {
         tile.href = site.url;
     }
     const icon = document.createElement("img");
     icon.className = "tile-icon";
     icon.alt = "";
+    icon.draggable = false;
     icon.onerror = () => {
         const initials = document.createElement("span");
         initials.className = "tile-icon";
@@ -48,6 +90,7 @@ function makeTile(site, neighbors) {
     };
     icon.src = site.icon || new URL("/favicon.ico", site.url).href;
     const label = document.createElement("span");
+    label.className = "tile-label";
     label.textContent = site.name;
     tile.append(icon, label);
     return tile;
@@ -202,7 +245,7 @@ byId("edit").onclick = () => {
     byId("edit").textContent = editing ? "Done" : "Edit layout";
     byId("edit").setAttribute("aria-pressed", String(editing));
     byId("tools").hidden = !editing;
-    status.textContent = editing ? "Select a tile to edit or move it." : "";
+    status.textContent = editing ? "Click a shortcut to edit it, or drag it onto another in the same section to reorder." : "";
     renderLibrary();
 };
 byId("add").onclick = () => openEditor();

@@ -48,17 +48,31 @@ kbd { padding: 0 .25em; border: 1px solid var(--line); border-radius: .25em; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.7rem, 1fr)); gap: .7rem; }
 .tile {
     min-width: 0; display: grid; align-content: start; justify-items: center; gap: .6rem;
-    padding: 1rem .35rem .8rem; border: 1px solid var(--line); border-radius: .95rem;
-    text-align: center; background: var(--surface); color: var(--text); text-decoration: none;
+    padding: 0; border: 0; border-radius: .95rem;
+    text-align: center; background: transparent; color: var(--text); text-decoration: none;
     font-size: .9rem; overflow-wrap: anywhere;
 }
-.tile:hover { background: var(--raised); border-color: var(--accent); }
-.tile-icon { width: 2.6rem; height: 2.6rem; object-fit: contain; display: grid; place-items: center; font-size: 1.4rem; color: var(--accent); }
+.tile:hover { background: transparent; }
+.tile-icon {
+    width: 5rem; height: 5rem; padding: .45rem; object-fit: contain;
+    display: grid; place-items: center; font-size: 1.8rem; color: var(--accent);
+    border: 1px solid var(--line); border-radius: .95rem; background: var(--surface);
+}
+.tile:hover .tile-icon, .tile:focus-visible .tile-icon, .drop-target .tile-icon {
+    background: var(--raised); border-color: var(--accent);
+}
+.tile-label {
+    line-height: 1.2; height: 2.4em; max-width: 100%; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.tile[draggable="true"] { cursor: grab; }
+.dragging { opacity: .45; }
+.drop-target .tile-icon { outline: 2px dashed var(--accent); outline-offset: 2px; }
 #groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-top: 1.5rem; }
 details { background: var(--surface); border-radius: .9rem; border: 1px solid var(--line); padding: 1rem; }
 summary { cursor: pointer; font-size: 1.1rem; font-weight: 600; }
 details .tiles { margin-top: 1rem; }
-details .tile { background: var(--background); }
+details .tile-icon { background: var(--background); }
 #tools { margin-bottom: 1rem; }
 .file-button { position: relative; }
 .file-button input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
