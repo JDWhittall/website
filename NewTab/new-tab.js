@@ -1,0 +1,297 @@
+﻿import { currentProvider, initializeSearch, providers, selectProvider } from "./search.js";
+import { defaultsPath, initialLayout, readLayout, storageKey, websiteURL } from "./layout.js";
+
+const byId = id => document.getElementById(id);
+const dialog = byId("editor");
+const form = byId("shortcut-form");
+const status = byId("status");
+const artwork = new Map();
+let layout;
+let editing = false;
+let selectedId;
+let chosenIcon;
+let previousRemoval;
+let visibleOrder = [];
+let position = 0;
+
+function save(next, message = "") {
+    try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+        status.textContent = "Could not save in this browser. Check site storage or try a smaller icon.";
+        byId("form-message").textContent = status.textContent;
+        return false;
+    }
+    layout = next;
+    status.textContent = message;
+    renderLibrary();
+    return true;
+}
+
+function makeTile(site, neighbors) {
+    const tile = document.createElement(editing ? "button" : "a");
+    tile.className = "tile";
+    if (editing) {
+        tile.onclick = () => openEditor(site, neighbors);
+    } else {
+        tile.href = site.url;
+    }
+    const icon = document.createElement("img");
+    icon.className = "tile-icon";
+    icon.alt = "";
+    icon.onerror = () => {
+        const initials = document.createElement("span");
+        initials.className = "tile-icon";
+        initials.setAttribute("aria-hidden", "true");
+        initials.textContent = site.name.split(/\s+/).slice(0, 2).map(word => word[0]).join("");
+        icon.replaceWith(initials);
+    };
+    icon.src = site.icon || new URL("/favicon.ico", site.url).href;
+    const label = document.createElement("span");
+    label.textContent = site.name;
+    tile.append(icon, label);
+    return tile;
+}
+
+function fillTiles(container, sites) {
+    const neighbors = sites.map(site => site.id);
+    container.replaceChildren(...sites.map(site => makeTile(site, neighbors)));
+}
+
+function renderLibrary() {
+    const pinned = layout.sites.filter(site => site.pinned);
+    fillTiles(byId("quick"), pinned);
+    if (!pinned.length) byId("quick").textContent = "Pin a shortcut here from Edit layout.";
+    byId("groups").replaceChildren();
+    const groupNames = new Set(layout.sites.map(site => site.group).filter(Boolean));
+    for (const name of groupNames) {
+        const section = document.createElement("details");
+        section.open = !layout.collapsed.includes(name);
+        const heading = document.createElement("summary");
+        heading.textContent = name;
+        const tiles = document.createElement("div");
+        tiles.className = "tiles";
+        fillTiles(tiles, layout.sites.filter(site => site.group === name));
+        section.append(heading, tiles);
+        byId("groups").append(section);
+        section.ontoggle = () => {
+            if (!section.isConnected || section.open === !layout.collapsed.includes(name)) return;
+            const collapsed = layout.collapsed.filter(group => group !== name);
+            if (!section.open) collapsed.push(name);
+            if (save({ ...layout, collapsed })) {
+                Array.from(byId("groups").children).find(group => group.firstChild.textContent === name)?.firstChild.focus();
+            } else {
+                section.open = !layout.collapsed.includes(name);
+            }
+        };
+    }
+}
+
+function showIconChoices() {
+    const choices = new Map([["", "Automatic favicon"], ...artwork]);
+    if (chosenIcon && !choices.has(chosenIcon)) choices.set(chosenIcon, "Custom image");
+    const buttons = [];
+    for (const [src, label] of choices) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.title = label;
+        button.setAttribute("aria-label", label);
+        button.setAttribute("aria-pressed", String(src === chosenIcon));
+        if (src) {
+            const image = document.createElement("img");
+            image.src = src;
+            image.alt = "";
+            button.append(image);
+        } else {
+            button.textContent = "Auto";
+        }
+        button.onclick = () => {
+            chosenIcon = src;
+            buttons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        };
+        buttons.push(button);
+    }
+    byId("icon-choices").replaceChildren(...buttons);
+}
+
+function updateMoveButtons() {
+    byId("earlier").disabled = position === 0;
+    byId("later").disabled = position === visibleOrder.length - 1;
+}
+
+function openEditor(site, neighbors = []) {
+    form.reset();
+    byId("form-message").textContent = "";
+    selectedId = site?.id;
+    chosenIcon = site?.icon || "";
+    visibleOrder = neighbors;
+    position = neighbors.indexOf(selectedId);
+    byId("editor-title").textContent = site ? "Edit shortcut" : "Add shortcut";
+    form.elements.url.value = site?.url || "";
+    form.elements.name.value = site?.name || "";
+    form.elements.group.value = site?.group || "";
+    form.elements.pinned.checked = site?.pinned ?? true;
+    const groups = new Set(layout.sites.map(item => item.group).filter(Boolean));
+    byId("group-names").replaceChildren(...Array.from(groups, name => new Option(name)));
+    byId("order-controls").hidden = !site;
+    updateMoveButtons();
+    showIconChoices();
+    dialog.showModal();
+}
+
+function moveSelection(direction) {
+    position += direction;
+    byId("form-message").textContent = "Position " + (position + 1) + " of " + visibleOrder.length;
+    updateMoveButtons();
+}
+
+form.onsubmit = event => {
+    event.preventDefault();
+    try {
+        const url = websiteURL(form.elements.url.value);
+        const group = form.elements.group.value.trim();
+        const pinned = form.elements.pinned.checked;
+        if (!pinned && !group) throw new Error("Choose a group or pin this shortcut to Quick access.");
+        const site = {
+            id: selectedId || crypto.randomUUID(),
+            url: url.href,
+            name: form.elements.name.value.trim() || url.hostname,
+            group, pinned, icon: chosenIcon
+        };
+        const sites = layout.sites.slice();
+        const oldIndex = sites.findIndex(item => item.id === selectedId);
+        if (oldIndex < 0) {
+            sites.push(site);
+        } else {
+            const targetIndex = sites.findIndex(item => item.id === visibleOrder[position]);
+            sites.splice(oldIndex, 1);
+            sites.splice(targetIndex, 0, site);
+        }
+        if (save({ ...layout, sites }, "Shortcut saved.")) dialog.close();
+    } catch (error) {
+        byId("form-message").textContent = error.message;
+    }
+};
+
+byId("upload").onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const submit = form.querySelector(".primary");
+    submit.disabled = true;
+    try {
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, 96 / Math.max(bitmap.width, bitmap.height));
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        if (event.target.files[0] !== file) return;
+        chosenIcon = canvas.toDataURL("image/png");
+        showIconChoices();
+        byId("form-message").textContent = "Uploaded icon selected.";
+    } catch {
+        byId("form-message").textContent = "Could not read that image. Try a PNG or JPEG.";
+    } finally {
+        submit.disabled = false;
+    }
+};
+
+byId("edit").onclick = () => {
+    editing = !editing;
+    byId("edit").textContent = editing ? "Done" : "Edit layout";
+    byId("edit").setAttribute("aria-pressed", String(editing));
+    byId("tools").hidden = !editing;
+    status.textContent = editing ? "Select a tile to edit or move it." : "";
+    renderLibrary();
+};
+byId("add").onclick = () => openEditor();
+byId("earlier").onclick = () => moveSelection(-1);
+byId("later").onclick = () => moveSelection(1);
+byId("cancel").onclick = () => dialog.close();
+byId("default-provider").onclick = () => save({ ...layout, provider: currentProvider() }, currentProvider() + " is your default search.");
+
+byId("remove").onclick = () => {
+    const index = layout.sites.findIndex(site => site.id === selectedId);
+    const removed = layout.sites[index];
+    if (save({ ...layout, sites: layout.sites.filter(site => site.id !== selectedId) }, "Shortcut removed.")) {
+        previousRemoval = { site: removed, index };
+        byId("undo").hidden = false;
+        dialog.close();
+    }
+};
+byId("undo").onclick = () => {
+    const sites = layout.sites.slice();
+    sites.splice(previousRemoval.index, 0, previousRemoval.site);
+    if (save({ ...layout, sites }, "Shortcut restored.")) byId("undo").hidden = true;
+};
+
+byId("export").onclick = () => {
+    const blob = new Blob([JSON.stringify(layout, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "newtab-layout.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+byId("import").onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+        const imported = readLayout(await file.text());
+        if (confirm("Replace this browser’s layout with the imported layout?") && save(imported, "Layout imported.")) {
+            selectProvider(imported.provider);
+            byId("undo").hidden = true;
+        }
+    } catch {
+        status.textContent = "Could not import this file. Choose a valid NewTab layout export.";
+    }
+    event.target.value = "";
+};
+
+async function start() {
+    let saved;
+    try {
+        const json = localStorage.getItem(storageKey);
+        if (json) saved = readLayout(json);
+    } catch {
+        status.textContent = "Could not read this browser’s saved layout.";
+    }
+    initializeSearch(saved?.provider);
+    for (const provider of providers) artwork.set("/resources/Icons/" + provider.icon, provider.name);
+    if (saved) {
+        layout = saved;
+        renderLibrary();
+        byId("edit").disabled = false;
+    }
+    try {
+        const response = await fetch(defaultsPath);
+        if (!response.ok) throw new Error("Could not load shortcuts.");
+        const defaults = await response.json();
+        for (const site of defaults) artwork.set(site.icon, site.name);
+        if (!saved) layout = initialLayout(defaults);
+    } catch {
+        if (!saved) {
+            status.textContent = "Could not load the default shortcuts. Reload to try again.";
+            return;
+        }
+    }
+    renderLibrary();
+    byId("edit").disabled = false;
+}
+
+window.addEventListener("storage", event => {
+    if (event.key === storageKey && event.newValue) {
+        try {
+            layout = readLayout(event.newValue);
+            if (dialog.open) dialog.close();
+            byId("undo").hidden = true;
+            byId("edit").disabled = false;
+            renderLibrary();
+            status.textContent = "Layout updated in another tab.";
+        } catch {
+            status.textContent = "Could not read the layout from another tab.";
+        }
+    }
+});
+start();

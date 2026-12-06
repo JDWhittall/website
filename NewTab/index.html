@@ -1,50 +1,69 @@
-<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>New Tab</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NewTab</title>
     <link rel="stylesheet" href="./style.css">
-    <script src="/js/site-icon.js"></script>
-    <script src="/js/frequent-sites.js"></script>
+    <script type="module" src="./new-tab.js"></script>
 </head>
 <body>
-<div class="main">
-    <div class="tab-header"><b>New<span>Tab</span></b></div>
-    <div class="search-panel">
-        <form class="search-box" action="https://www.google.com/search" method="get">
-            <img src="/resources/Icons/GoogleG_256.png">
-            <input type="search" name="q" placeholder="Search Google..." aria-label="Search Google" autocomplete="off" autofocus required>
-        </form>
-    </div>
+<main>
+    <header>
+        <div class="heading-row">
+            <h1>New<span>Tab</span></h1>
+            <button id="edit" aria-pressed="false" disabled>Edit layout</button>
+        </div>
+        <section class="search-panel" aria-label="Web search">
+            <nav id="providers" aria-label="Search providers"></nav>
+            <form id="search" action="https://www.google.com/search" role="search">
+                <img id="search-icon" src="/resources/Icons/GoogleG_256.png" alt="">
+                <input id="query" type="search" name="q" placeholder="Search Google" aria-label="Search Google" autocomplete="off" required>
+                <button class="submit" aria-label="Submit search">↵</button>
+            </form>
+            <small class="key-hint"><kbd>↑</kbd> <kbd>↓</kbd> Switch provider while typing</small>
+        </section>
+    </header>
 
-    <div class="site-shortcuts" id="sites">
-        <div class="frequent-sites" id="frequent-sites-list"></div>
-        <div class="office-sites"></div>
-        <div class=""></div>
-    </div>
+    <section id="library" aria-label="Shortcuts">
+        <div id="tools" hidden>
+            <button id="add">Add shortcut</button>
+            <button id="default-provider">Set current search as default</button>
+            <button id="export">Export layout</button>
+            <label class="file-button">Import layout<input id="import" type="file" accept=".json,application/json"></label>
+        </div>
+        <p id="status" role="status"></p>
+        <button id="undo" hidden>Undo removal</button>
+        <h2>Quick access</h2>
+        <div id="quick" class="tiles"></div>
+        <div id="groups"></div>
+    </section>
+</main>
 
-    <div class="other-search-panel">
-        <form class="search-box" action="https://oldschool.runescape.wiki/" method="get">
-            <img src="/resources/Icons/oswiki.png">
-            <input type="search" name="search" placeholder="Search OSRS Wiki..." aria-label="Search OSRS Wiki" autocomplete="off" autofocus required>
-        </form>
-
-        <form class="search-box" action="https://minecraft.wiki/" method="get">
-            <img src="/resources/Icons/mcwiki_textless.png">
-            <input type="search" name="search" placeholder="Search Minecraft Wiki..." aria-label="Search Minecraft Wiki" autocomplete="off" autofocus required>
-        </form>
-
-        <form class="search-box" action="https://www.wowhead.com/search" method="get">
-            <img src="/resources/Icons/wowhead-rocket-512.png">
-            <input type="search" name="q" placeholder="Search Wowhead..." aria-label="Search Wowhead" autocomplete="off" autofocus required>
-        </form>
-
-        <form class="search-box" action="https://warcraft.wiki.gg/" method="get">
-            <img src="/resources/Icons/Warcraft_Wiki_icon.png">
-            <input type="search" name="search" placeholder="Search Warcraft Wiki..." aria-label="Search Warcraft Wiki" autocomplete="off" autofocus required>
-        </form>
-    </div>
-</div>
-
+<dialog id="editor" aria-labelledby="editor-title">
+    <form id="shortcut-form">
+        <h2 id="editor-title">Edit shortcut</h2>
+        <label>Website address<input name="url" type="url" required placeholder="https://example.com"></label>
+        <label>Name<input name="name" placeholder="Use website name"></label>
+        <label>Group<input name="group" list="group-names" placeholder="Choose or type a group"></label>
+        <datalist id="group-names"></datalist>
+        <label class="check"><input name="pinned" type="checkbox"> Pin to Quick access</label>
+        <fieldset>
+            <legend>Icon</legend>
+            <div id="icon-choices" aria-label="Icon choices"></div>
+            <label>Upload an image<input id="upload" type="file" accept="image/*"></label>
+        </fieldset>
+        <div id="order-controls">
+            <button type="button" id="earlier">Move earlier</button>
+            <button type="button" id="later">Move later</button>
+            <button type="button" id="remove">Remove</button>
+        </div>
+        <p id="form-message" role="status"></p>
+        <footer>
+            <button id="cancel" type="button">Cancel</button>
+            <button class="primary">Save shortcut</button>
+        </footer>
+    </form>
+</dialog>
 </body>
 </html>
