@@ -1,9 +1,13 @@
-﻿import { currentProvider, initializeSearch, providers, selectProvider } from "./search.js";
+﻿import { currentProvider, initializeSearch, renderProviders } from "./search.js";
+import { defaultProviders, validateProvider } from "./providers.js";
 import { defaultsPath, initialLayout, readLayout, storageKey, websiteURL } from "./layout.js";
 
 const byId = id => document.getElementById(id);
 const dialog = byId("editor");
 const form = byId("shortcut-form");
+const providerDialog = byId("provider-editor");
+const providerForm = byId("provider-form");
+let originalProvider;
 const status = byId("status");
 const artwork = new Map();
 let layout;
@@ -245,14 +249,77 @@ byId("edit").onclick = () => {
     byId("edit").textContent = editing ? "Done" : "Edit layout";
     byId("edit").setAttribute("aria-pressed", String(editing));
     byId("tools").hidden = !editing;
-    status.textContent = editing ? "Click a shortcut to edit it, or drag it onto another in the same section to reorder." : "";
+    status.textContent = editing ? "Click a shortcut or search provider to edit it. Drag shortcuts within a section to reorder." : "";
+    refreshProviders();
     renderLibrary();
 };
 byId("add").onclick = () => openEditor();
 byId("earlier").onclick = () => moveSelection(-1);
 byId("later").onclick = () => moveSelection(1);
 byId("cancel").onclick = () => dialog.close();
-byId("default-provider").onclick = () => save({ ...layout, provider: currentProvider() }, currentProvider() + " is your default search.");
+function refreshProviders(active = currentProvider()) {
+    const selected = layout.providers.some(item => item.name === active) ? active : layout.provider;
+    renderProviders(layout.providers, selected, editing ? openProviderEditor : null);
+}
+
+function openProviderEditor(provider) {
+    originalProvider = provider;
+    const fields = providerForm.elements;
+    providerForm.reset();
+    fields.name.value = provider?.name || "";
+    fields.template.value = provider?.template || "";
+    fields.icon.value = provider?.icon || "";
+    fields.preferred.checked = !layout.providers.length || provider?.name === layout.provider;
+    fields.preferred.disabled = fields.preferred.checked;
+    fields.position.max = layout.providers.length + (provider ? 0 : 1);
+    fields.position.value = provider ? layout.providers.indexOf(provider) + 1 : fields.position.max;
+    byId("provider-title").textContent = provider ? "Edit search provider" : "Add search provider";
+    byId("provider-message").textContent = "";
+    byId("remove-provider").hidden = !provider;
+    providerDialog.showModal();
+}
+
+byId("add-provider").onclick = () => openProviderEditor();
+byId("cancel-provider").onclick = () => providerDialog.close();
+providerForm.onsubmit = event => {
+    event.preventDefault();
+    const fields = providerForm.elements;
+    const provider = {
+        name: fields.name.value.trim(),
+        template: fields.template.value.trim(),
+        icon: fields.icon.value.trim()
+    };
+    const providers = layout.providers.filter(item => item !== originalProvider);
+    try {
+        validateProvider(provider);
+        if (providers.some(item => item.name.toLowerCase() === provider.name.toLowerCase())) {
+            throw new Error("Choose a different provider name.");
+        }
+    } catch (error) {
+        byId("provider-message").textContent = error.message;
+        return;
+    }
+    providers.splice(fields.position.valueAsNumber - 1, 0, provider);
+    const preferred = fields.preferred.checked ? provider.name : layout.provider;
+    const active = originalProvider?.name === currentProvider() ? provider.name : currentProvider();
+    if (save({ ...layout, providers, provider: preferred }, "Search provider saved.")) {
+        refreshProviders(active);
+        providerDialog.close();
+    } else {
+        byId("provider-message").textContent = status.textContent;
+    }
+};
+byId("remove-provider").onclick = () => {
+    if (!confirm("Remove " + originalProvider.name + " from this browser’s search providers?")) return;
+    const providers = layout.providers.filter(item => item !== originalProvider);
+    const preferred = layout.provider === originalProvider.name ? providers[0]?.name || "" : layout.provider;
+    if (save({ ...layout, providers, provider: preferred }, "Search provider removed.")) {
+        refreshProviders();
+        providerDialog.close();
+    } else {
+        byId("provider-message").textContent = status.textContent;
+    }
+};
 
 byId("remove").onclick = () => {
     const index = layout.sites.findIndex(site => site.id === selectedId);
@@ -283,7 +350,7 @@ byId("import").onchange = async event => {
     try {
         const imported = readLayout(await file.text());
         if (confirm("Replace this browser’s layout with the imported layout?") && save(imported, "Layout imported.")) {
-            selectProvider(imported.provider);
+            refreshProviders(imported.provider);
             byId("undo").hidden = true;
         }
     } catch {
@@ -300,8 +367,8 @@ async function start() {
     } catch {
         status.textContent = "Could not read this browser’s saved layout.";
     }
-    initializeSearch(saved?.provider);
-    for (const provider of providers) artwork.set("/resources/Icons/" + provider.icon, provider.name);
+    initializeSearch(saved?.providers ?? defaultProviders, saved?.provider);
+    for (const provider of defaultProviders) artwork.set(provider.icon, provider.name);
     if (saved) {
         layout = saved;
         renderLibrary();
@@ -328,6 +395,8 @@ window.addEventListener("storage", event => {
         try {
             layout = readLayout(event.newValue);
             if (dialog.open) dialog.close();
+            if (providerDialog.open) providerDialog.close();
+            refreshProviders();
             byId("undo").hidden = true;
             byId("edit").disabled = false;
             renderLibrary();

@@ -28,7 +28,7 @@
     <section id="library" aria-label="Shortcuts">
         <div id="tools" hidden>
             <button id="add">Add shortcut</button>
-            <button id="default-provider">Set current search as default</button>
+            <button id="add-provider">Add search provider</button>
             <button id="export">Export layout</button>
             <label class="file-button">Import layout<input id="import" type="file" accept=".json,application/json"></label>
         </div>
@@ -39,6 +39,24 @@
         <div id="groups"></div>
     </section>
 </main>
+
+<dialog id="provider-editor" aria-labelledby="provider-title">
+    <form id="provider-form">
+        <h2 id="provider-title">Edit search provider</h2>
+        <label>Name<input name="name" required></label>
+        <label>Search URL<input name="template" required placeholder="https://example.com/search?q={query}" aria-describedby="template-help"></label>
+        <small id="template-help">Search the site once, copy the results URL, and replace your search text with <code>{query}</code>.</small>
+        <label>Icon address (optional)<input name="icon" placeholder="Use the site's favicon"></label>
+        <label class="check"><input name="preferred" type="checkbox"> Default on new tabs</label>
+        <label>Position in search bar<input name="position" type="number" min="1" required></label>
+        <p id="provider-message" role="status"></p>
+        <footer>
+            <button id="remove-provider" type="button">Remove</button>
+            <button id="cancel-provider" type="button">Cancel</button>
+            <button class="primary">Save provider</button>
+        </footer>
+    </form>
+</dialog>
 
 <dialog id="editor" aria-labelledby="editor-title">
     <form id="shortcut-form">
