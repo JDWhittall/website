@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Shadowfang Keep · Dungeon Viewer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#181a20;color:#f4eee2;font:15px system-ui,sans-serif}canvas{display:block;width:100vw;height:100dvh;outline:0}
+header,aside,#status{position:fixed;background:#161618ed;border:1px solid #807156;border-radius:5px;box-shadow:0 3px 16px #0004}
+header{top:16px;left:16px;padding:9px 15px;pointer-events:none}h1{font:normal 22px Georgia,serif;margin:0}
+aside{bottom:16px;right:16px;padding:8px 12px;max-width:calc(100vw - 32px)}summary,button{cursor:pointer}summary{color:#e9ddc3}dl{display:grid;grid-template-columns:auto auto;gap:6px 18px}dd{margin:0}dt{color:#dcc69d}button{font:inherit;color:inherit;background:#373333;border:1px solid #84745c;border-radius:3px;padding:5px 9px}
+#status{top:50%;left:50%;transform:translate(-50%,-50%);padding:14px 20px;margin:0}
+fieldset{margin:0 0 12px;padding:7px 10px;border:1px solid #625a4a}legend{color:#dcc69d}label{display:block;padding:3px 0}input{accent-color:#ce9959}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="Shadowfang Keep free-flight view"></canvas>
+<header><h1>Shadowfang Keep</h1></header>
+<aside><details><summary>Viewer controls · <span id="speed">8</span> units/s</summary>
+<dl><dt>W A S D</dt><dd>Fly</dd><dt>Space / Left Shift</dt><dd>Rise / descend</dd><dt>Hold right mouse</dt><dd>Look around</dd><dt>Scroll wheel</dt><dd>Adjust speed</dd><dt>R</dt><dd>Return to Great Hall</dd></dl>
+<fieldset><legend>Lighting</legend><label><input type="checkbox" id="flicker" checked> Torch flicker</label><label><input type="checkbox" id="atmosphere"> Atmosphere (sun shafts)</label></fieldset>
+<button id="reset">Return to Great Hall</button></details></aside><p id="status" role="status">Loading the keep…</p><script type="module" src="./viewer.js"></script></body></html>
