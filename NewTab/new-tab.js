@@ -19,8 +19,13 @@ let visibleOrder = [];
 let position = 0;
 let draggedTile = null;
 
-function enableReordering(tile, site, neighbors) {
+function clearDropTarget() {
+    document.querySelector(".drop-target")?.classList.remove("drop-target");
+}
+
+function enableDragging(tile, site) {
     tile.draggable = true;
+    tile.dataset.siteId = site.id;
     tile.ondragstart = event => {
         draggedTile = tile;
         event.dataTransfer.effectAllowed = "move";
@@ -30,31 +35,64 @@ function enableReordering(tile, site, neighbors) {
     tile.ondragend = () => {
         draggedTile = null;
         tile.classList.remove("dragging");
-        document.querySelector(".drop-target")?.classList.remove("drop-target");
+        clearDropTarget();
     };
-    tile.ondragover = event => {
-        if (draggedTile === tile || draggedTile?.parentElement !== tile.parentElement) return;
+}
+
+// A group name identifies a group destination. Quick access uses null.
+function enableDrops(container, group) {
+    container.ondragover = event => {
+        if (!editing || !draggedTile?.isConnected) return;
         event.preventDefault();
         event.dataTransfer.dropEffect = "move";
-        tile.classList.add("drop-target");
+        const target = event.target.closest(".tile") || container;
+        if (!target.classList.contains("drop-target")) {
+            clearDropTarget();
+            target.classList.add("drop-target");
+        }
     };
-    tile.ondragleave = event => {
-        if (!tile.contains(event.relatedTarget)) tile.classList.remove("drop-target");
+    container.ondragleave = event => {
+        if (!container.contains(event.relatedTarget)) clearDropTarget();
     };
-    tile.ondrop = event => {
-        if (draggedTile === tile || draggedTile?.parentElement !== tile.parentElement) return;
+    container.ondrop = event => {
+        if (!editing || !draggedTile?.isConnected) return;
         event.preventDefault();
-        const from = neighbors.indexOf(event.dataTransfer.getData("text/plain"));
-        if (from < 0) return;
-        const visible = layout.sites.filter(item => neighbors.includes(item.id));
-        const [moved] = visible.splice(from, 1);
-        visible.splice(neighbors.indexOf(site.id), 0, moved);
-        // Fill only this list's slots, keeping unrelated shortcuts in their original positions.
+        const id = draggedTile.dataset.siteId;
+        const targetId = event.target.closest(".tile")?.dataset.siteId;
+        clearDropTarget();
+        if (id === targetId) return;
+        const sites = layout.sites.map(site => {
+            if (site.id !== id) return site;
+            return group === null ? { ...site, pinned: true } : { ...site, group };
+        });
+        const belongs = site => group === null ? site.pinned : site.group === group;
+        const members = sites.filter(belongs);
+        const from = members.findIndex(site => site.id === id);
+        const to = targetId ? members.findIndex(site => site.id === targetId) : members.length - 1;
+        const [moved] = members.splice(from, 1);
+        members.splice(to, 0, moved);
+        // Reuse only destination slots so other shortcuts keep their relative order.
         let index = 0;
-        const sites = layout.sites.map(item => neighbors.includes(item.id) ? visible[index++] : item);
-        draggedTile = null;
-        save({ ...layout, sites }, moved.name + " moved.");
+        const ordered = sites.map(site => belongs(site) ? members[index++] : site);
+        save({ ...layout, sites: ordered }, moved.name + " moved to " + (group ?? "Quick access") + ".");
     };
+}
+
+function renameGroup(name) {
+    const newName = prompt("Rename group", name)?.trim();
+    if (!newName || newName === name) return;
+    if (layout.sites.some(site => site.group !== name && site.group.toLowerCase() === newName.toLowerCase())) {
+        status.textContent = "A group with that name already exists.";
+        return;
+    }
+    const renamePreference = groups => groups.filter(group => group !== newName)
+        .map(group => group === name ? newName : group);
+    const sites = layout.sites.map(site => site.group === name ? { ...site, group: newName } : site);
+    if (save({ ...layout, sites, collapsed: renamePreference(layout.collapsed),
+        wideGroups: renamePreference(layout.wideGroups) }, "Renamed " + name + " to " + newName + ".")) {
+        if (previousRemoval?.site.group === name) previousRemoval.site.group = newName;
+        Array.from(byId("groups").querySelectorAll("summary")).find(item => item.textContent === newName)?.focus();
+    }
 }
 
 function save(next, message = "") {
@@ -77,7 +115,7 @@ function makeTile(site, neighbors) {
     tile.title = site.name;
     if (editing) {
         tile.onclick = () => openEditor(site, neighbors);
-        enableReordering(tile, site, neighbors);
+        enableDragging(tile, site);
     } else {
         tile.href = site.url;
     }
@@ -116,17 +154,18 @@ const groupSizes = new ResizeObserver(entries => {
 
 function renderLibrary() {
     const pinned = layout.sites.filter(site => site.pinned);
+    enableDrops(byId("quick"), null);
     fillTiles(byId("quick"), pinned);
-    if (!pinned.length) byId("quick").textContent = "Pin a shortcut here from Edit layout.";
+    if (!pinned.length) byId("quick").textContent = editing ? "Drop a shortcut here to pin it." : "Pin a shortcut here from Edit layout.";
     groupSizes.disconnect();
     byId("groups").replaceChildren();
     const groupNames = new Set(layout.sites.map(site => site.group).filter(Boolean));
     for (const name of groupNames) {
         const section = document.createElement("details");
         const sites = layout.sites.filter(site => site.group === name);
-        const autoWidth = sites.length <= 3 ? 1 : sites.length <= 6 ? 2 : 3;
+        const autoWidth = Math.min(sites.length, 5);
         const wide = layout.wideGroups.includes(name);
-        section.style.setProperty("--span", wide ? Math.max(3, autoWidth + 1) : autoWidth);
+        section.style.setProperty("--span", wide ? Math.max(3, autoWidth + 2) : autoWidth);
         section.open = !layout.collapsed.includes(name);
         const heading = document.createElement("summary");
         heading.textContent = name;
@@ -148,7 +187,12 @@ function renderLibrary() {
                         .find(button => button.getAttribute("aria-label") === width.getAttribute("aria-label"))?.focus();
                 }
             };
-            section.append(width);
+            const rename = document.createElement("button");
+            rename.textContent = "Rename";
+            rename.setAttribute("aria-label", "Rename " + name);
+            rename.onclick = () => renameGroup(name);
+            section.append(width, rename);
+            enableDrops(section, name);
         }
         byId("groups").append(section);
         groupSizes.observe(section, { box: "border-box" });
@@ -280,7 +324,7 @@ byId("edit").onclick = () => {
     byId("edit").textContent = editing ? "Done" : "Edit layout";
     byId("edit").setAttribute("aria-pressed", String(editing));
     byId("tools").hidden = !editing;
-    status.textContent = editing ? "Click a shortcut or search provider to edit it. Drag shortcuts within a section to reorder." : "";
+    status.textContent = editing ? "Click a shortcut or search provider to edit it. Drag to reorder, move to a group, or pin to Quick access." : "";
     refreshProviders();
     renderLibrary();
 };

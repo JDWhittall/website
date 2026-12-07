@@ -50,7 +50,9 @@ button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent);
 .submit, .primary { color: #28202a; background: var(--accent); border: 0; font-weight: 700; }
 .submit:hover, .primary:hover { background: #ffc782; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: .65rem; }
-#quick { grid-template-columns: repeat(auto-fill, minmax(5.5rem, 6rem)); }
+#library > h2 { text-align: center; }
+#quick { display: flex; flex-wrap: wrap; justify-content: center; }
+#quick .tile { flex: 0 0 6.75rem; }
 .tile {
     min-width: 0; display: grid; align-content: start; justify-items: center; gap: .6rem;
     padding: 0; border: 0; border-radius: .95rem;
@@ -72,33 +74,38 @@ button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent);
 }
 .tile[draggable="true"] { cursor: grab; }
 .dragging { opacity: .45; }
-.drop-target .tile-icon { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.drop-target:is(#quick, details), .tile.drop-target .tile-icon {
+    outline: 2px dashed var(--accent); outline-offset: 2px;
+}
+#tools:not([hidden]) ~ #quick { min-height: 3rem; align-items: center; border-radius: .75rem; }
 #groups {
-    --columns: 1;
-    display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    --max-span: 1;
+    display: grid; grid-template-columns: repeat(auto-fill, 6.25rem); justify-content: center;
     grid-auto-flow: row dense; grid-auto-rows: 4px; column-gap: 1rem;
     align-items: start; margin-top: 1.6rem;
 }
-/* Add lanes only when each one can comfortably hold two icon buttons. */
-@container (min-width: 34rem) { #groups { --columns: 2; } }
-@container (min-width: 50rem) { #groups { --columns: 3; } }
-@container (min-width: 64rem) { #groups { --columns: 4; } }
-@container (min-width: 78rem) { #groups { --columns: 5; } }
-@container (min-width: 92rem) { #groups { --columns: 6; } }
+/* Each lane fits one icon and its caption. Cap spans at the lanes that fit. */
+@container (min-width: 13.5rem) { #groups { --max-span: 2; } }
+@container (min-width: 20.75rem) { #groups { --max-span: 3; } }
+@container (min-width: 28rem) { #groups { --max-span: 4; } }
+@container (min-width: 35.25rem) { #groups { --max-span: 5; } }
+@container (min-width: 42.5rem) { #groups { --max-span: 6; } }
+@container (min-width: 49.75rem) { #groups { --max-span: 7; } }
 details {
     --tint: #50435a;
-    grid-column: span min(var(--span), var(--columns)); grid-row: span var(--rows, 48);
+    grid-column: span min(var(--span), var(--max-span)); grid-row: span var(--rows, 48);
     min-width: 0; padding: 1rem; border: 1px solid #ffffff24; border-radius: 1.15rem;
     background: linear-gradient(130deg, var(--tint), var(--surface) 95%);
     box-shadow: inset 0 1px #ffffff0c, 0 3px 12px #1916241c;
 }
+details:has(.tile:only-child) { padding-inline: .5rem; }
 details:nth-child(3n + 2) { --tint: #414961; }
 details:nth-child(3n) { --tint: #48415f; }
 summary { cursor: pointer; font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
 summary::marker { color: var(--muted); font-size: .75em; }
 details .tiles { margin-top: 1rem; }
 details .tile-icon { background: #28273799; }
-.wide-toggle { margin-top: .75rem; }
+.wide-toggle { margin: .75rem .35rem 0 0; }
 #tools { margin-bottom: 1rem; }
 .file-button { position: relative; }
 .file-button input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
@@ -121,6 +128,9 @@ footer { justify-content: flex-end; }
     header { grid-template-columns: 1fr auto; gap: 1rem; }
     #edit { grid-column: 2; grid-row: 1; }
     .search-panel { grid-column: 1 / -1; grid-row: 2; }
-    #quick { grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); }
+    #quick .tile { flex-basis: 5.5rem; }
     nav button { padding: .55rem; font-size: .87rem; }
+}
+@container (max-width: 33.99rem) {
+    #groups { grid-template-columns: 1fr; --max-span: 1; }
 }
