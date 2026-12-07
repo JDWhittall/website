@@ -23,6 +23,10 @@ export function readLayout(json) {
         throw new Error("Choose a NewTab layout export.");
     }
     const ids = new Set();
+    if (layout.groupOrder === undefined) layout.groupOrder = [];
+    if (!Array.isArray(layout.groupOrder) || !layout.groupOrder.every(name => typeof name === "string")) {
+        throw new Error("Invalid group order.");
+    }
     if (layout.wideGroups === undefined) layout.wideGroups = [];
     if (!Array.isArray(layout.wideGroups) || !layout.wideGroups.every(name => typeof name === "string")) {
         throw new Error("Invalid group widths.");
@@ -58,6 +62,7 @@ export function initialLayout(defaultSites) {
         providers: defaultProviders.slice(),
         collapsed: [],
         wideGroups: [],
+        groupOrder: [],
         sites: defaultSites.map(site => ({
             id: site.slug, name: site.name, url: site.url, icon: site.icon, group: "", pinned: true
         }))

@@ -89,6 +89,7 @@ function renameGroup(name) {
         .map(group => group === name ? newName : group);
     const sites = layout.sites.map(site => site.group === name ? { ...site, group: newName } : site);
     if (save({ ...layout, sites, collapsed: renamePreference(layout.collapsed),
+        groupOrder: renamePreference(layout.groupOrder),
         wideGroups: renamePreference(layout.wideGroups) }, "Renamed " + name + " to " + newName + ".")) {
         if (previousRemoval?.site.group === name) previousRemoval.site.group = newName;
         Array.from(byId("groups").querySelectorAll("summary")).find(item => item.textContent === newName)?.focus();
@@ -152,6 +153,73 @@ const groupSizes = new ResizeObserver(entries => {
     }
 });
 
+function groupHandle(name, names) {
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = "group-handle";
+    handle.setAttribute("aria-label", "Move " + name);
+    handle.title = "Drag to move group, or use the arrow keys";
+    handle.onclick = event => event.preventDefault();
+
+    function moveTo(index) {
+        const from = names.indexOf(name);
+        if (index < 0 || index >= names.length || index === from) return;
+        const order = names.slice();
+        order.splice(from, 1);
+        order.splice(index, 0, name);
+        if (save({ ...layout, groupOrder: order }, name + " moved to position " + (index + 1) + ".")) {
+            byId("groups").children[index].querySelector(".group-handle").focus({ preventScroll: true });
+        }
+    }
+    handle.onkeydown = event => {
+        const directions = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+        if (!(event.key in directions)) return;
+        event.preventDefault();
+        moveTo(names.indexOf(name) + directions[event.key]);
+    };
+    handle.onpointerdown = event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        handle.setPointerCapture(event.pointerId);
+        let x = event.clientX;
+        let y = event.clientY;
+        let frame;
+        const source = handle.closest("details");
+        const targetAt = (x, y) => document.elementFromPoint(x, y)?.closest("#groups > details");
+        function track() {
+            if (!handle.isConnected || !handle.hasPointerCapture(event.pointerId)) return;
+            const target = targetAt(x, y);
+            if (target !== source && target) target.classList.add("group-destination");
+            for (const card of byId("groups").querySelectorAll(".group-destination")) {
+                if (card !== target) card.classList.remove("group-destination");
+            }
+            if (y < 40) window.scrollBy(0, -10);
+            if (y > innerHeight - 40) window.scrollBy(0, 10);
+            frame = requestAnimationFrame(track);
+        }
+        handle.onpointermove = move => {
+            if (move.pointerId !== event.pointerId) return;
+            x = move.clientX;
+            y = move.clientY;
+            if (!frame && Math.hypot(x - event.clientX, y - event.clientY) > 5) {
+                source.classList.add("dragging");
+                track();
+            }
+        };
+        handle.onlostpointercapture = () => {
+            cancelAnimationFrame(frame);
+            source.classList.remove("dragging");
+            byId("groups").querySelector(".group-destination")?.classList.remove("group-destination");
+            handle.onpointermove = handle.onpointerup = null;
+        };
+        handle.onpointerup = up => {
+            if (up.pointerId !== event.pointerId || !frame) return;
+            const target = targetAt(up.clientX, up.clientY);
+            if (target) moveTo(names.indexOf(target.dataset.group));
+        };
+    };
+    return handle;
+}
+
 function renderLibrary() {
     const pinned = layout.sites.filter(site => site.pinned);
     enableDrops(byId("quick"), null);
@@ -159,9 +227,12 @@ function renderLibrary() {
     if (!pinned.length) byId("quick").textContent = editing ? "Drop a shortcut here to pin it." : "Pin a shortcut here from Edit layout.";
     groupSizes.disconnect();
     byId("groups").replaceChildren();
-    const groupNames = new Set(layout.sites.map(site => site.group).filter(Boolean));
+    const present = new Set(layout.sites.map(site => site.group).filter(Boolean));
+    const groupNames = [...new Set([...layout.groupOrder.filter(name => present.has(name)), ...present])];
+    byId("groups").classList.toggle("ordered", layout.groupOrder.length > 0 || editing);
     for (const name of groupNames) {
         const section = document.createElement("details");
+        section.dataset.group = name;
         const sites = layout.sites.filter(site => site.group === name);
         const autoWidth = Math.min(sites.length, 5);
         const wide = layout.wideGroups.includes(name);
@@ -174,6 +245,7 @@ function renderLibrary() {
         fillTiles(tiles, sites);
         section.append(heading, tiles);
         if (editing) {
+            heading.append(groupHandle(name, groupNames));
             const width = document.createElement("button");
             width.className = "wide-toggle";
             width.textContent = "Wide";
@@ -324,7 +396,7 @@ byId("edit").onclick = () => {
     byId("edit").textContent = editing ? "Done" : "Edit layout";
     byId("edit").setAttribute("aria-pressed", String(editing));
     byId("tools").hidden = !editing;
-    status.textContent = editing ? "Click a shortcut or search provider to edit it. Drag to reorder, move to a group, or pin to Quick access." : "";
+    status.textContent = editing ? "Drag a group by its handle to reorder it. Drag a shortcut to move or pin it. Click a shortcut or provider to edit it." : "";
     refreshProviders();
     renderLibrary();
 };
