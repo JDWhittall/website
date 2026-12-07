@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "provider": "Google",
+  "collapsed": [],
+  "sites": [
+    {
+      "id": "reddit",
+      "url": "https://www.reddit.com/",
+      "name": "Reddit",
+      "group": "",
+      "pinned": true,
+      "icon": "/resources/Icons/Reddit_Icon_FullColor.png"
+    },
+    {
+      "id": "youtube",
+      "url": "https://www.youtube.com/",
+      "name": "YouTube",
+      "group": "",
+      "pinned": true,
+      "icon": "/resources/Icons/logo_youtube_2024_q4_color_1x_web_512dp.width-1440.png"
+    },
+    {
+      "id": "chatgpt",
+      "url": "https://chatgpt.com/",
+      "name": "ChatGPT",
+      "group": "AI Stuff",
+      "pinned": true,
+      "icon": "/resources/Icons/OAI_OpenAI-Blossom_White.png"
+    },
+    {
+      "id": "plex",
+      "url": "https://app.plex.tv/",
+      "name": "Plex",
+      "group": "Streaming",
+      "pinned": false,
+      "icon": "/resources/Icons/plex.png"
+    },
+    {
+      "id": "netflix",
+      "url": "https://www.netflix.com/",
+      "name": "Netflix",
+      "group": "Streaming",
+      "pinned": false,
+      "icon": "/resources/Icons/Netflix_Symbol_RGB.png"
+    },
+    {
+      "id": "disney-plus",
+      "url": "https://www.disneyplus.com/",
+      "name": "Disney+",
+      "group": "Streaming",
+      "pinned": false,
+      "icon": "/resources/Icons/disney_logo_march_2024_512.png"
+    },
+    {
+      "id": "prime-video",
+      "url": "https://www.primevideo.com/",
+      "name": "Prime Video",
+      "group": "Streaming",
+      "pinned": false,
+      "icon": "/resources/Icons/amazon-prime-video.png"
+    },
+    {
+      "id": "gmail",
+      "url": "https://mail.google.com/",
+      "name": "Gmail",
+      "group": "Google Suite",
+      "pinned": true,
+      "icon": "/resources/Icons/logo_gmail_2026q2_color_2x_web_96dp.png"
+    },
+    {
+      "id": "google-drive",
+      "url": "https://drive.google.com/",
+      "name": "Google Drive",
+      "group": "Google Suite",
+      "pinned": false,
+      "icon": "/resources/Icons/logo_drive_2026q2_color_2x_web_96dp.png"
+    },
+    {
+      "id": "google-docs",
+      "url": "https://docs.google.com/document",
+      "name": "Google Docs",
+      "group": "Google Suite",
+      "pinned": false,
+      "icon": "/resources/Icons/logo_docs_2026q2_color_2x_web_96dp.png"
+    },
+    {
+      "id": "google-sheets",
+      "url": "https://docs.google.com/spreadsheets/",
+      "name": "Google Sheets",
+      "group": "Google Suite",
+      "pinned": false,
+      "icon": "/resources/Icons/logo_sheets_2026q2_color_2x_web_96dp.png"
+    },
+    {
+      "id": "github",
+      "url": "https://github.com/",
+      "name": "GitHub",
+      "group": "Development",
+      "pinned": false,
+      "icon": "/resources/Icons/GitHub_Invertocat_White.png"
+    },
+    {
+      "id": "amp",
+      "url": "http://192.168.50.157:8080/",
+      "name": "AMP",
+      "group": "Server Stuff",
+      "pinned": false,
+      "icon": "/resources/Icons/cubecoders-amp.png"
+    },
+    {
+      "id": "dwservice",
+      "url": "https://access.dwservice.net/",
+      "name": "DWService",
+      "group": "Server Stuff",
+      "pinned": false,
+      "icon": "/resources/Icons/LogoDWService.png"
+    },
+    {
+      "id": "f0aa974d-7bb6-495a-8998-add1ce2d990a",
+      "url": "https://www.amazon.co.uk/",
+      "name": "Amazon",
+      "group": "",
+      "pinned": true,
+      "icon": ""
+    },
+    {
+      "id": "the-retirement-home",
+      "name": "The Retirement Home",
+      "url": "https://theretirementhome.co.uk",
+      "icon": "/resources/Icons/Brian_1_400x400.jpg",
+      "group": "",
+      "pinned": true
+    },
+    {
+      "id": "c9f09d3a-b732-4467-83d6-68cdb0e75641",
+      "url": "https://docs.unity.com/en-us/engine",
+      "name": "Unity Docs",
+      "group": "Development",
+      "pinned": false,
+      "icon": ""
+    },
+    {
+      "id": "6efe1eb5-9bb3-4738-b15b-e56b1cd95fd6",
+      "url": "http://192.168.50.246:9932/",
+      "name": "Local AI",
+      "group": "AI Stuff",
+      "pinned": false,
+      "icon": ""
+    },
+    {
+      "id": "e3380551-a15e-4386-a996-b60e54ede869",
+      "url": "http://192.168.50.246:9933/",
+      "name": "Local AI Control Panel",
+      "group": "AI Stuff",
+      "pinned": false,
+      "icon": ""
+    },
+    {
+      "id": "568e291c-9b3b-4f2d-a165-5bb89d256730",
+      "url": "https://hianime.ba/",
+      "name": "HiAnime",
+      "group": "Streaming",
+      "pinned": false,
+      "icon": ""
+    }
+  ],
+  "providers": [
+    {
+      "name": "Google",
+      "template": "https://www.google.com/search?q={query}",
+      "icon": "/resources/Icons/GoogleG_256.png"
+    },
+    {
+      "name": "OSRS Wiki",
+      "template": "https://oldschool.runescape.wiki/?search={query}",
+      "icon": "/resources/Icons/oswiki.png"
+    },
+    {
+      "name": "Minecraft Wiki",
+      "template": "https://minecraft.wiki/?search={query}",
+      "icon": "/resources/Icons/mcwiki_textless.png"
+    },
+    {
+      "name": "Wowhead",
+      "template": "https://www.wowhead.com/search?q={query}",
+      "icon": "/resources/Icons/wowhead-rocket-512.png"
+    },
+    {
+      "name": "Warcraft Wiki",
+      "template": "https://warcraft.wiki.gg/?search={query}",
+      "icon": "/resources/Icons/Warcraft_Wiki_icon.png"
+    }
+  ]
+}

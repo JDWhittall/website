@@ -105,22 +105,53 @@ function fillTiles(container, sites) {
     container.replaceChildren(...sites.map(site => makeTile(site, neighbors)));
 }
 
+// Small grid tracks let a short card finish before the card beside it.
+// Measure the natural card height again after a resize, wrap or collapse.
+const groupSizes = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+        const height = target.getBoundingClientRect().height;
+        target.style.setProperty("--rows", Math.ceil((height + 16) / 4));
+    }
+});
+
 function renderLibrary() {
     const pinned = layout.sites.filter(site => site.pinned);
     fillTiles(byId("quick"), pinned);
     if (!pinned.length) byId("quick").textContent = "Pin a shortcut here from Edit layout.";
+    groupSizes.disconnect();
     byId("groups").replaceChildren();
     const groupNames = new Set(layout.sites.map(site => site.group).filter(Boolean));
     for (const name of groupNames) {
         const section = document.createElement("details");
+        const sites = layout.sites.filter(site => site.group === name);
+        const autoWidth = sites.length <= 3 ? 1 : sites.length <= 6 ? 2 : 3;
+        const wide = layout.wideGroups.includes(name);
+        section.style.setProperty("--span", wide ? Math.max(3, autoWidth + 1) : autoWidth);
         section.open = !layout.collapsed.includes(name);
         const heading = document.createElement("summary");
         heading.textContent = name;
         const tiles = document.createElement("div");
         tiles.className = "tiles";
-        fillTiles(tiles, layout.sites.filter(site => site.group === name));
+        fillTiles(tiles, sites);
         section.append(heading, tiles);
+        if (editing) {
+            const width = document.createElement("button");
+            width.className = "wide-toggle";
+            width.textContent = "Wide";
+            width.setAttribute("aria-label", "Wide layout for " + name);
+            width.setAttribute("aria-pressed", String(wide));
+            width.onclick = () => {
+                const wideGroups = layout.wideGroups.filter(group => group !== name);
+                if (!wide) wideGroups.push(name);
+                if (save({ ...layout, wideGroups })) {
+                    Array.from(byId("groups").querySelectorAll(".wide-toggle"))
+                        .find(button => button.getAttribute("aria-label") === width.getAttribute("aria-label"))?.focus();
+                }
+            };
+            section.append(width);
+        }
         byId("groups").append(section);
+        groupSizes.observe(section, { box: "border-box" });
         section.ontoggle = () => {
             if (!section.isConnected || section.open === !layout.collapsed.includes(name)) return;
             const collapsed = layout.collapsed.filter(group => group !== name);

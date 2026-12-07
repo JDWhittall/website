@@ -23,6 +23,10 @@ export function readLayout(json) {
         throw new Error("Choose a NewTab layout export.");
     }
     const ids = new Set();
+    if (layout.wideGroups === undefined) layout.wideGroups = [];
+    if (!Array.isArray(layout.wideGroups) || !layout.wideGroups.every(name => typeof name === "string")) {
+        throw new Error("Invalid group widths.");
+    }
     for (const site of layout.sites) {
         if (!site || !["id", "name", "url", "group", "icon"].every(key => typeof site[key] === "string")
             || !site.id || ids.has(site.id) || !site.name.trim() || typeof site.pinned !== "boolean"
@@ -53,6 +57,7 @@ export function initialLayout(defaultSites) {
         provider: "Google",
         providers: defaultProviders.slice(),
         collapsed: [],
+        wideGroups: [],
         sites: defaultSites.map(site => ({
             id: site.slug, name: site.name, url: site.url, icon: site.icon, group: "", pinned: true
         }))

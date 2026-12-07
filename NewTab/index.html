@@ -10,19 +10,16 @@
 <body>
 <main>
     <header>
-        <div class="heading-row">
-            <h1>New<span>Tab</span></h1>
-            <button id="edit" aria-pressed="false" disabled>Edit layout</button>
-        </div>
+        <h1>New<span>Tab</span></h1>
         <section class="search-panel" aria-label="Web search">
-            <nav id="providers" aria-label="Search providers"></nav>
             <form id="search" action="https://www.google.com/search" role="search">
                 <img id="search-icon" src="/resources/Icons/GoogleG_256.png" alt="">
-                <input id="query" type="search" name="q" placeholder="Search Google" aria-label="Search Google" autocomplete="off" required>
+                <input id="query" type="search" name="q" placeholder="Search Google" aria-label="Search Google" title="Previous provider: Alt + Q · Next provider: Alt + E" autocomplete="off" required>
                 <button class="submit" aria-label="Submit search">↵</button>
             </form>
-            <small class="key-hint"><kbd>Alt + Q</kbd> Previous provider · <kbd>Alt + E</kbd> Next provider</small>
+            <nav id="providers" aria-label="Search providers"></nav>
         </section>
+        <button id="edit" aria-pressed="false" disabled>Edit layout</button>
     </header>
 
     <section id="library" aria-label="Shortcuts">
