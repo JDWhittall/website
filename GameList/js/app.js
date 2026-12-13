@@ -1,4 +1,6 @@
 import * as store from "./store.js";
+import { setupCoverPicker } from "./cover-picker.js";
+import { isCatalogueImage } from "./covers.js";
 import { genres, key, matches, range, safeUrl, sortGames } from "./model.js";
 import { $, avatar, button, cover, dialog, el, icon, meta, modal, toast } from "./ui.js";
 
@@ -119,6 +121,7 @@ function options(select, values) {
 }
 
 function refresh() {
+  $("#cover-credit").hidden = !library.games.some(g => isCatalogueImage(g.imageUrl));
   library.games.sort((a, b) => a.createdAt - b.createdAt);
   library.profiles.sort((a, b) => a.name.localeCompare(b.name));
   options(filters.elements.owner, library.profiles.map(p => [p.name, p.id]));
@@ -257,6 +260,7 @@ async function edit(type, record = null, parentId = "") {
       if (control.name && control.type !== "checkbox") control.value = record[control.name] ?? "";
     }
   }
+  if (isGame) setupCoverPicker(form);
   const notice = store.local ? "Local preview. Changes stay in this browser and won’t sync automatically." : "Changes will be public.";
   form.append(el("p", "wide notice", notice), error, submit);
   modal(title, form);

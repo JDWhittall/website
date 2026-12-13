@@ -86,15 +86,44 @@
     </section>
     <section id="profiles" aria-label="Profiles" hidden></section>
     <footer id="mode"></footer>
+    <p id="cover-credit" hidden>Cover images from <a href="https://boardgameprices.co.uk/" target="_blank" rel="noopener noreferrer">BoardGamePrices.co.uk</a></p>
   </main>
   <dialog aria-labelledby="title">
     <button id="close" aria-label="Close" data-icon="x"></button>
     <div id="body"></div>
   </dialog>
+  <dialog id="cover-picker" aria-labelledby="cover-title">
+    <div class="cover-header">
+      <div class="cover-heading">
+        <h2 id="cover-title">Find a cover</h2>
+        <button type="button" id="cover-close" data-icon="x" aria-label="Close cover search"></button>
+      </div>
+      <label for="cover-query">Game name or BoardGameGeek link</label>
+      <form id="cover-search" role="search">
+        <input id="cover-query" type="search" placeholder="Search for a game" required maxlength="300">
+        <button class="primary" data-icon="search">Search</button>
+      </form>
+      <div class="cover-caption">
+        <span id="cover-status" role="status"></span>
+        <a href="https://boardgameprices.co.uk/" target="_blank" rel="noopener noreferrer">BoardGamePrices.co.uk</a>
+      </div>
+    </div>
+    <div id="cover-results" role="group" aria-label="Choose a box cover"></div>
+    <div class="cover-footer">
+      <span id="cover-choice" aria-live="polite">Choose the box that matches your edition.</span>
+      <button type="button" id="use-cover" class="primary" disabled>Use cover</button>
+    </div>
+  </dialog>
   <div id="toast" role="status"></div>
   <template id="game-form">
     <form class="editor">
       <label class="wide">Game name<input name="name" required maxlength="150" placeholder="Game title"></label>
+      <div class="wide cover-field">
+        <label for="image-url">Cover image URL</label>
+        <img alt="Current cover" hidden>
+        <input id="image-url" name="imageUrl" maxlength="2048" placeholder="https://…">
+        <button type="button" class="find-cover">Find cover</button>
+      </div>
       <fieldset class="wide"><legend>Owners</legend><div id="choices"></div></fieldset>
       <label>Players<input name="players" placeholder="2–4" maxlength="20"></label>
       <label>Playtime in minutes<input name="playtime" placeholder="30–60" maxlength="20"></label>
@@ -102,7 +131,6 @@
       <label>Expansion of<select name="parentId"><option value="">Base game</option></select></label>
       <label class="wide">Description<textarea name="description" maxlength="10000" rows="3"></textarea></label>
       <label class="wide">Notes<textarea name="notes" maxlength="5000" rows="2" placeholder="House rules, tips…"></textarea></label>
-      <label class="wide">Cover image URL<input name="imageUrl" maxlength="2048" placeholder="https://…"></label>
       <label class="wide">Score sheet URL<input name="scoreSheet" maxlength="2048" placeholder="https://…"></label>
     </form>
   </template>

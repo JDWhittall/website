@@ -12,6 +12,12 @@ Local preview starts from [library.json](library.json). It contains the 14 base 
 
 Changes in this mode stay in that browser on that origin. Clearing site data removes them. Favourites are always browser-local. The site makes no requests to Apps Script. New changes in the old spreadsheet will not appear automatically.
 
+## Finding a cover
+
+Enter a game or expansion name and choose **Find cover**. Compare the artwork, select your edition and choose **Use cover**. You can change the search without changing the name in your draft. If a title is missing or ambiguous, paste its BoardGameGeek game link or enter an ID such as `bgg:13`. You can also paste a direct HTTPS image URL into the editor.
+
+Title searches send the search text to [Wikidata](https://www.wikidata.org/wiki/Property:P2339) to find BoardGameGeek IDs. A game link or ID skips this step. [BoardGamePrices](https://boardgameprices.co.uk/api/plugin) supplies artwork and edition details for those IDs. The browser caches these results for an hour. The library saves the chosen image URL in the existing `imageUrl` field, so the artwork depends on the external host remaining available.
+
 ## Connect Firebase
 
 ### 1. Open the registered project
