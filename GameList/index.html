@@ -1,392 +1,116 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Game Library</title>
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game library</title>
+  <meta name="color-scheme" content="dark">
+  <script>
+    // Apply a saved preference before first paint.
+    try {
+      if (localStorage.getItem("gamelist.theme") === "light") document.documentElement.dataset.theme = "light";
+    } catch { /* Keep the dark default when storage is unavailable. */ }
+  </script>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/dm-sans.woff2" crossorigin>
   <link rel="stylesheet" href="gameliststyle.css">
+  <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <header>
-    <h1>Game Library</h1>
-    <nav>
-      <a href="addowner.html">Add New Profile</a>
-      <a href="addnewgame.html">Add New Game</a>
-    </nav>
+    <div class="wrap top">
+      <nav aria-label="Main">
+        <a href="#library" aria-current="page" data-icon="books">Library</a>
+        <a href="#profiles" data-icon="people">Profiles</a>
+      </nav>
+      <div class="actions">
+        <button id="pick" data-icon="shuffle" disabled>Pick a game</button>
+        <button id="add" class="primary" data-icon="plus" disabled>Add game</button>
+        <button id="auth" hidden>Sign in</button>
+        <button id="theme" aria-label="Switch to light mode"></button>
+      </div>
+    </div>
   </header>
-
-  <main>
-    <section id="controls">
-      <label>
-        Owner:
-        <select id="owner-filter">
-          <option value="">All owners</option>
-        </select>
-      </label>
-
-      <label>
-        Search:
-        <input id="search-input" type="search" placeholder="Name, genre, notes…">
-      </label>
-
-      <label>
-        Players:
-        <span class="player-filter">
-          <input id="players-max" type="number" min="1" inputmode="numeric" placeholder="Max">
-        </span>
-      </label>
-
-      <button id="clear-filters" type="button">Clear filters</button>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Game library</h1>
+        <div id="summary" role="status">Loading collection…</div>
+      </div>
+      <img src="images/tabletop.svg" alt="">
+    </div>
+    <noscript>Enable JavaScript to browse this collection.</noscript>
+    <section id="setup" hidden></section>
+    <section id="library" aria-label="Game library" hidden>
+      <form id="filters" role="search">
+        <label class="field search" data-icon="search">
+          <input type="search" name="search" placeholder="Search games…" aria-label="Search games">
+        </label>
+        <label class="field" data-icon="user">
+          <select name="owner" aria-label="Owner"><option value="">All owners</option></select>
+        </label>
+        <label class="field" data-icon="people">
+          <select name="players" aria-label="Player count"><option value="">Players</option></select>
+        </label>
+        <label class="field" data-icon="clock">
+          <select name="time" aria-label="Maximum playtime">
+            <option value="">Playtime</option><option value="15">Up to 15 min</option>
+            <option value="30">Up to 30 min</option><option value="45">Up to 45 min</option>
+            <option value="60">Up to 1 hour</option><option value="90">Up to 90 min</option>
+            <option value="120">Up to 2 hours</option><option value="180">Up to 3 hours</option>
+          </select>
+        </label>
+        <label class="field" data-icon="tag">
+          <select name="genre" aria-label="Genre"><option value="">All genres</option></select>
+        </label>
+      </form>
+      <div class="tools">
+        <div class="tabs" role="group" aria-label="Collection">
+          <button data-tab="games" aria-pressed="true">Games</button>
+          <button data-tab="expansions" aria-pressed="false">Expansions</button>
+          <button data-tab="favourites" data-icon="heart" aria-pressed="false">Favourites</button>
+        </div>
+        <label class="sort" data-icon="sort">
+          <select aria-label="Sort games" id="sort">
+            <option value="shelf">Oldest first</option><option value="az">Name A–Z</option>
+            <option value="za">Name Z–A</option><option value="recent">Newest first</option>
+            <option value="time">Playtime</option>
+          </select>
+        </label>
+        <div class="view" role="group" aria-label="Layout">
+          <button data-icon="grid" aria-label="Grid view" aria-pressed="true"></button>
+          <button data-icon="list" aria-label="List view" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="feedback"><span id="count" role="status"></span><button id="clear" hidden>Clear filters</button></div>
+      <div id="cards" class="grid"></div>
     </section>
-
-    <div id="games-status">Loading games…</div>
-    <section id="games-list" class="game-grid"></section>
-	<pre id="output"></pre>
-
+    <section id="profiles" aria-label="Profiles" hidden></section>
+    <footer id="mode"></footer>
   </main>
-
-  <script>
-const BASE_URL = "https://script.google.com/macros/s/AKfycbw32ei_sPa1yhE9OuKnBAxAvnBcrF_eoipqbUTlNkJJfiZwtNFrI1EjVKgN0B0ZJt8HRA/exec";
-
-let ownersMap = new Map();
-let gamesCache = [];
-let expansionsMap = new Map();
-let baseGames = [];
-
-const filters = {
-  search: "",
-  owner: "",
-  maxPlayers: null
-};
-
-const elements = {
-  status: document.getElementById("games-status"),
-  list: document.getElementById("games-list"),
-  search: document.getElementById("search-input"),
-  ownerFilter: document.getElementById("owner-filter"),
-  playersMax: document.getElementById("players-max"),
-  clearBtn: document.getElementById("clear-filters")
-};
-
-function normalizeName(name) {
-  return (name || "").trim().toLowerCase();
-}
- 
-function getParentName(game) {
-  return (game.expansionOf || game.ExpansionOf || "").trim();
-}
-
-async function fetchOwners() {
-  const res = await fetch(`${BASE_URL}?type=owners`);
-  return res.json();
-}
-
-async function fetchGames() {
-  const res = await fetch(BASE_URL, { method: "GET" });
-  return res.json();
-}
-
-function populateOwnerFilter(owners) {
-  const select = elements.ownerFilter;
-  select.innerHTML = `<option value="">All owners</option>`;
-  owners.forEach((owner) => {
-    const name = (owner.name || "").trim();
-    if (!name) return;
-    const opt = document.createElement("option");
-    opt.value = name;
-    opt.textContent = name;
-    select.appendChild(opt);
-  });
-}
-
-function renderOwners(rawOwners, ownersMap) {
-  const names = (rawOwners || "")
-    .split(",")
-    .map((n) => n.trim())
-    .filter(Boolean);
-
-  if (!names.length) {
-    return `<span class="owner-chip owner-chip--missing" title="Owner unknown"><span class="owner-initial">?</span></span>`;
-  }
-
-  return names
-    .map((name) => {
-      const avatar = ownersMap.get(name.toLowerCase());
-      const initial = (name.charAt(0) || "?").toUpperCase();
-      if (avatar) {
-        return `
-          <span class="owner-chip owner-chip--avatar" title="${name}">
-            <img src="${avatar}" alt="${name} avatar" onerror="this.onerror=null; this.style.display='none'; const p=this.parentElement; p.className='owner-chip owner-chip--missing'; p.innerHTML='<span class=\\'owner-initial\\'>${initial}</span>'">
-          </span>`;
-      }
-      return `<span class="owner-chip owner-chip--missing" title="${name}"><span class="owner-initial">${initial}</span></span>`;
-    })
-    .join("");
-}
-
-function parsePlayersRange(playersValue) {
-  const numbers = String(playersValue || "").match(/\d+/g);
-  if (!numbers || !numbers.length) return null;
-  const nums = numbers.map((n) => Number(n)).filter((n) => !Number.isNaN(n));
-  if (!nums.length) return null;
-  return {
-    min: Math.min(...nums),
-    max: Math.max(...nums)
-  };
-}
-
-function matchesFilters(game) {
-  // Owner filter
-  if (filters.owner) {
-    const ownersList = (game.owners || "")
-      .split(",")
-      .map((n) => normalizeName(n))
-      .filter(Boolean);
-    if (!ownersList.includes(normalizeName(filters.owner))) {
-      return false;
-    }
-  }
-
-  // Search filter
-  if (filters.search) {
-    const haystack = [
-      game.gameName,
-      game.description,
-      game.genre,
-      game.notes,
-      game.owners
-    ]
-      .map((v) => (v || "").toLowerCase())
-      .join(" ");
-    if (!haystack.includes(filters.search)) {
-      return false;
-    }
-  }
-
-  // Player range filter
-  const hasPlayerFilter = filters.maxPlayers !== null;
-  if (hasPlayerFilter) {
-    const range = parsePlayersRange(game.players || game.playerCount || "");
-    if (!range) {
-      return false;
-    }
-    if (range.max < filters.maxPlayers) {
-      return false;
-    }
-    if (range.min > filters.maxPlayers) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-function renderGames() {
-  elements.list.innerHTML = "";
-
-  // Filter base games to include those where either the base or one of its expansions matches
-  const filteredBase = baseGames.filter((base) => {
-    const baseMatches = matchesFilters(base);
-    const exps = expansionsMap.get((base.gameName || '').trim()) || [];
-    const anyExpMatches = exps.some((e) => matchesFilters(e));
-    return baseMatches || anyExpMatches;
-  });
-
-  if (!filteredBase.length) {
-    elements.status.textContent = "No games match these filters.";
-    return;
-  }
-
-  elements.status.textContent = "";
-
-  filteredBase.forEach((item) => {
-    const card = document.createElement("div");
-    card.className = "game-card";
-
-    card.innerHTML = `
-  <div class="cover-div">
-    <img src="${item.imageUrl}"
-         class="game-cover"
-         alt="Cover image for ${item.gameName}">
-  </div>
-
-  <div class="game-description">
-    <h2>${item.gameName}</h2>
-    <p>${item.description}</p>
-    <div class="game-info">
-      <span><img src="images/players.png" style="height:1.5rem; width:auto;"><span style="vertical-align: top;"> ${item.players} players</span></span>
-      <span style="vertical-align: top;margin-left:1rem;margin-right:1rem;"> | </span>
-      <span><img src="images/timer.png" style="height:1.5rem; width:auto;"><span style="vertical-align: top;"> ${item.playtime} minutes</span></span>
-    </div>
-    <div class="other-info">
-      ${item.scoreSheet ? `<a href="${item.scoreSheet}" target="_blank" rel="noopener">Score Sheet</a>` : ""}
-      <div class="owner-list">${renderOwners(item.owners, ownersMap)}</div>
-    </div>
-    
-  </div>
-`;
-
-    // Create expansions container (hidden by default) containing thumbnails
-    const exContainer = document.createElement('div');
-    exContainer.className = 'expansions-container';
-
-    const exList = (expansionsMap.get((item.gameName || '').trim()) || []).filter(matchesFilters);
-    exList.forEach((exp) => {
-      const thumb = document.createElement('a');
-      thumb.href = '#game-' + normalizeName(exp.gameName);
-      thumb.className = 'expansion-thumb-link';
-      thumb.title = exp.gameName;
-      const img = document.createElement('img');
-      img.src = exp.imageUrl || '';
-      img.alt = `Expansion: ${exp.gameName}`;
-      img.className = 'expansion-thumb';
-      thumb.appendChild(img);
-      thumb.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        const id = 'game-' + normalizeName(exp.gameName);
-        const target = document.getElementById(id);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          target.classList.add('highlight');
-          setTimeout(() => target.classList.remove('highlight'), 2000);
-        }
-      });
-      exContainer.appendChild(thumb);
-    });
-
-    card.addEventListener('click', (e) => {
-      // Don't toggle when clicking links
-      if (e.target.tagName.toLowerCase() === 'a') return;
-      exContainer.classList.toggle('show');
-    });
-
-    elements.list.appendChild(card);
-    elements.list.appendChild(exContainer);
-  });
-
-  // Render expansions as full cards (so they also appear like regular games)
-  const allExpansions = [];
-  expansionsMap.forEach((arr) => arr.forEach((e) => allExpansions.push(e)));
-  const matchingExpansions = allExpansions.filter(matchesFilters);
-  if (matchingExpansions.length) {
-    const header = document.createElement('h3');
-    header.textContent = 'Expansions';
-    header.className = 'expansions-header';
-    elements.list.appendChild(header);
-
-    matchingExpansions.forEach((exp) => {
-      const full = document.createElement('div');
-      full.className = 'game-card expansion-card-full';
-      full.id = 'game-' + normalizeName(exp.gameName);
-      full.innerHTML = `
-        <div class="cover-div">
-          <img src="${exp.imageUrl}" class="game-cover expansion" alt="Cover image for ${exp.gameName}">
-        </div>
-        <div class="game-description">
-          <h2>${exp.gameName}</h2>
-          <p>${exp.description || ''}</p>
-          <div class="other-info">
-            <div class="owner-list">${renderOwners(exp.owners, ownersMap)}</div>
-          </div>
-        </div>
-      `;
-      elements.list.appendChild(full);
-    });
-  }
-}
-
-async function loadGames() {
-  elements.status.textContent = "Loading games...";
-
-  try {
-    const [owners, games] = await Promise.all([fetchOwners(), fetchGames()]);
-
-    ownersMap = new Map(
-      owners.map((o) => [normalizeName(o.name), o.avatarUrl || ""])
-    );
-
-    populateOwnerFilter(owners);
-    gamesCache = games || [];
-
-    // Normalize backend rows: sometimes ExpansionOf ends up in `timestamp`.
-    // If `expansionOf` is empty but `timestamp` is non-numeric and not a date,
-    // treat it as `expansionOf` and clear timestamp. Log any corrections.
-    gamesCache.forEach((g) => {
-      g.expansionOf = (g.expansionOf || g.ExpansionOf || '').trim();
-      g.timestamp = (g.timestamp || '').toString();
-      if (!g.expansionOf && g.timestamp) {
-        const t = g.timestamp.trim();
-        const isNumeric = /^[0-9]+$/.test(t);
-        const isDate = !isNaN(Date.parse(t));
-        if (!isNumeric && !isDate) {
-          console.warn('Normalizing mis-assigned timestamp -> expansionOf for', g.gameName, 'value:', t);
-          g.expansionOf = t;
-          g.timestamp = '';
-        }
-      }
-    });
-
-    // Build expansions map and baseGames list defensively: only treat a row as an
-    // expansion when its ExpansionOf matches an existing game name.
-    const nameSet = new Set((gamesCache || []).map(g => normalizeName(g.gameName)));
-    expansionsMap = new Map();
-    baseGames = [];
-    gamesCache.forEach((g) => {
-      const parent = getParentName(g);
-      const parentNorm = normalizeName(parent);
-      if (parent && nameSet.has(parentNorm)) {
-        const parentObj = gamesCache.find(x => normalizeName(x.gameName) === parentNorm) || { gameName: parent };
-        const key = (parentObj.gameName || parent).trim();
-        if (!expansionsMap.has(key)) expansionsMap.set(key, []);
-        expansionsMap.get(key).push(g);
-      } else {
-        baseGames.push(g);
-      }
-    });
-
-    console.log('Loaded games:', gamesCache);
-    console.log('Expansions map keys:', Array.from(expansionsMap.keys()));
-
-    renderGames();
-  } catch (err) {
-    elements.status.textContent = "Error loading data";
-    console.error(err);
-  }
-}
-
-elements.search.addEventListener("input", (e) => {
-  filters.search = e.target.value.toLowerCase();
-  renderGames();
-});
-
-elements.ownerFilter.addEventListener("change", (e) => {
-  filters.owner = e.target.value;
-  renderGames();
-});
-
-function setPlayerFilter(which, value) {
-  const num = Number(value);
-  filters[which] = Number.isNaN(num) || value === "" ? null : num;
-  renderGames();
-}
-
-elements.playersMax.addEventListener("input", (e) =>
-  setPlayerFilter("maxPlayers", e.target.value)
-);
-
-elements.clearBtn.addEventListener("click", () => {
-  filters.search = "";
-  filters.owner = "";
-  filters.maxPlayers = null;
-
-  elements.search.value = "";
-  elements.ownerFilter.value = "";
-  elements.playersMax.value = "";
-
-  renderGames();
-});
-
-window.onload = loadGames;
-  </script>
+  <dialog aria-labelledby="title">
+    <button id="close" aria-label="Close" data-icon="x"></button>
+    <div id="body"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <template id="game-form">
+    <form class="editor">
+      <label class="wide">Game name<input name="name" required maxlength="150" placeholder="Game title"></label>
+      <fieldset class="wide"><legend>Owners</legend><div id="choices"></div></fieldset>
+      <label>Players<input name="players" placeholder="2–4" maxlength="20"></label>
+      <label>Playtime in minutes<input name="playtime" placeholder="30–60" maxlength="20"></label>
+      <label>Genres<input name="genre" placeholder="Strategy, Party" maxlength="200"></label>
+      <label>Expansion of<select name="parentId"><option value="">Base game</option></select></label>
+      <label class="wide">Description<textarea name="description" maxlength="10000" rows="3"></textarea></label>
+      <label class="wide">Notes<textarea name="notes" maxlength="5000" rows="2" placeholder="House rules, tips…"></textarea></label>
+      <label class="wide">Cover image URL<input name="imageUrl" maxlength="2048" placeholder="https://…"></label>
+      <label class="wide">Score sheet URL<input name="scoreSheet" maxlength="2048" placeholder="https://…"></label>
+    </form>
+  </template>
+  <template id="profile-form">
+    <form class="editor">
+      <label class="wide">Profile name<input name="name" maxlength="60" required placeholder="Name or nickname"></label>
+      <label class="wide">Avatar URL (optional)<input name="avatarUrl" maxlength="2048" placeholder="https://…"></label>
+    </form>
+  </template>
 </body>
 </html>

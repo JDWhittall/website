@@ -1,0 +1,366 @@
+{
+  "profiles": [
+    {
+      "id": "whittalls",
+      "name": "Whittalls",
+      "avatarUrl": "images/avatars/whittallsavatar.jpg",
+      "version": 1
+    },
+    {
+      "id": "dave-hadley",
+      "name": "Dave Hadley",
+      "avatarUrl": "images/avatars/davehadleyavatar.jpg",
+      "version": 1
+    },
+    {
+      "id": "joel",
+      "name": "Joel",
+      "avatarUrl": "images/avatars/joelavatar.jpg",
+      "version": 1
+    }
+  ],
+  "games": [
+    {
+      "id": "catan",
+      "name": "CATAN",
+      "description": "In CATAN (formerly The Settlers of Catan), players try to be the dominant force on the island of Catan by building settlements, cities and roads. On each turn dice are rolled to determine which resources the island produces. Players build structures by 'spending' resources (sheep, wheat, wood, brick and ore) which are represented by the relevant resource cards; each land type, with the exception of the unproductive desert, produces a specific resource: hills produce brick, forests produce wood, mountains produce ore, fields produce wheat, and pastures produce sheep.",
+      "ownerIds": [
+        "whittalls",
+        "joel"
+      ],
+      "players": "3-4",
+      "playtime": "60-120",
+      "genre": "Strategy",
+      "notes": "",
+      "imageUrl": "images/covers/catan.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1763858782273,
+      "version": 1
+    },
+    {
+      "id": "7-wonders",
+      "name": "7 Wonders",
+      "description": "You are the leader of one of the 7 great cities of the Ancient World. Gather resources, develop commercial routes, and affirm your military supremacy. Build your city and erect an architectural wonder which will transcend future times.",
+      "ownerIds": [
+        "dave-hadley"
+      ],
+      "players": "3-7",
+      "playtime": "30-60",
+      "genre": "Strategy",
+      "notes": "",
+      "imageUrl": "images/covers/7-wonders.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1763930523795,
+      "version": 1
+    },
+    {
+      "id": "betrayal-at-house-on-the-hill-3rd-edition",
+      "name": "Betrayal at House on the Hill: 3rd Edition",
+      "description": "The House on the Hill still sits abandoned, and a fearless group of explorers has been drawn to the house to discover its dark secrets. Immerse yourself in the narrative gameplay as you take on the role of one of those explorers. At first you'll work together, but beware...one explorer will betray the others, and then the haunt begins.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "3-6",
+      "playtime": "60",
+      "genre": "Adventure, Exploration, Horror",
+      "notes": "",
+      "imageUrl": "images/covers/betrayal-at-house-on-the-hill-3rd-edition.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1764000142265,
+      "version": 1
+    },
+    {
+      "id": "flip-7",
+      "name": "Flip 7",
+      "description": "Flip over cards one by one without flipping the same number twice.\n\nSound easy? Think again! This isn't just any deck of cards… In Flip 7 there's only one 1 card, two 2's, three 3’s, etc plus a bunch of special cards that can score you extra points, give you a second chance, or freeze you or your opponents in your tracks.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "3-18",
+      "playtime": "20",
+      "genre": "Party, Card Game",
+      "notes": "",
+      "imageUrl": "images/covers/flip-7.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1764028642621,
+      "version": 1
+    },
+    {
+      "id": "6-nimmt",
+      "name": "6 nimmt!",
+      "description": "In 6 nimmt!, a.k.a. Category 5 and many other names, you want to score as few points as possible.\n\nTo play the game, you shuffle the 104 number cards, lay out four cards face-up to start the four rows, then deal ten cards to each player. Each turn, players simultaneously choose and reveal a card from their hand, then add the cards to the rows, with cards being placed in ascending order based on their number; specifically, each card is placed in the row that ends with the highest number that's below the card's number. When the sixth card is placed in a row, the owner of that card claims the other five cards and the sixth card becomes the first card in its row.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "2-10",
+      "playtime": "45",
+      "genre": "",
+      "notes": "",
+      "imageUrl": "images/covers/6-nimmt.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1764179927261,
+      "version": 1
+    },
+    {
+      "id": "sushi-go",
+      "name": "Sushi Go!",
+      "description": "Pass the Sushi. In this fast playing card game, the goal is to grab the best combination of sushi dishes as they whiz by. Score points for making the most maki rolls or for collecting a full set of sashimi. Dip your favourite nigiri in wasabi to triple its value. But be sure to leave room for dessert or else you'll eat into your score!",
+      "ownerIds": [
+        "whittalls",
+        "joel"
+      ],
+      "players": "2-5",
+      "playtime": "15",
+      "genre": "Cozy Game, Strategy, Probability",
+      "notes": "",
+      "imageUrl": "images/covers/sushi-go.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1767228841142,
+      "version": 1
+    },
+    {
+      "id": "gwent-the-legendary-card-game",
+      "name": "Gwent: The Legendary Card Game",
+      "description": "Experience The Witcher universe in an entirely new way with Gwent: The Legendary Card Game. Inspired by the iconic mini-game from The Witcher 3: Wild Hunt, this official physical edition brings the strategic, faction-based card game to your tabletop.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "1-5",
+      "playtime": "20-40",
+      "genre": "Trading Card, Card, Video Game",
+      "notes": "",
+      "imageUrl": "images/covers/gwent-the-legendary-card-game.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1767233957445,
+      "version": 1
+    },
+    {
+      "id": "catan-cities-knights",
+      "name": "CATAN: Cities & Knights",
+      "description": "Adds several new aspects to Settlers of Catan but the two major ones are creating knights to protect the land from invading barbarians and building city improvements that confer benefits upon that city's owner. Adds tactical complexity to the game and game length.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "2-4",
+      "playtime": "90-150",
+      "genre": "Strategy",
+      "notes": "",
+      "imageUrl": "images/covers/catan-cities-knights.webp",
+      "scoreSheet": "",
+      "parentId": "catan",
+      "createdAt": 1767238119775,
+      "version": 1
+    },
+    {
+      "id": "wizard",
+      "name": "Wizard",
+      "description": "Players compete over multiple rounds based on the number of players, and whoever ends with the highest score wins. In each round, players are dealt a hand of cards — one card in the first round, two cards in the second, three in the third, etc. — then trump is determined by flipping the top card of the undealt deck; if a suit is revealed, that suit is trump, while if the card turned up is a Jester, it is turned down and there is no trump for that round. If the card turned up is a Wizard, the dealer chooses one of the 4 suits as the trump suit. The dealer cannot choose \"no trump\". On the last round of each game all cards are dealt out so there is no trump. Players then state how many tricks they expect to win in the round.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "3-6",
+      "playtime": "45",
+      "genre": "Fantasy, Card Game",
+      "notes": "",
+      "imageUrl": "images/covers/wizard.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1767239490879,
+      "version": 1
+    },
+    {
+      "id": "catan-seafarers",
+      "name": "CATAN: Seafarers",
+      "description": "Players can build shipping lanes, which are very similar to roads. Additionally, the game comes with many different water-hex-heavy variant setups.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "3-4",
+      "playtime": "90-120",
+      "genre": "Strategy",
+      "notes": "",
+      "imageUrl": "images/covers/catan-seafarers.webp",
+      "scoreSheet": "",
+      "parentId": "catan",
+      "createdAt": 1767239717253,
+      "version": 1
+    },
+    {
+      "id": "7-wonders-cities",
+      "name": "7 Wonders: Cities",
+      "description": "The second expansion for 7 Wonders, includes optional team rules, adds an 8th player (base game supports 7 players), a new type of card (black, representing the remains of cities), and new cards of old types (two new wonders: Petras and Byzantium, 3 new guild and 6 new leader cards). This expansion is more aggressive, with greatly increased interaction between players, who are still trying to score more points than anyone else.\n\nWith the team rules, you can play with up to eight players, with the players divided into teams who sit next to one another so that they can kibitz and choose the cards of most use to them.",
+      "ownerIds": [
+        "dave-hadley"
+      ],
+      "players": "2-8",
+      "playtime": "30-60",
+      "genre": "Strategy",
+      "notes": "",
+      "imageUrl": "images/covers/7-wonders-cities.webp",
+      "scoreSheet": "",
+      "parentId": "7-wonders",
+      "createdAt": 1767240412650,
+      "version": 1
+    },
+    {
+      "id": "catan-5-6-player-expansion",
+      "name": "CATAN: 5-6 Player Expansion",
+      "description": "Allows you to add up to two more opponents to The Settlers of Catan. The only change in the rules is that there is a building round at the end of each turn in which any player can build.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "3-6",
+      "playtime": "60-120",
+      "genre": "Strategy",
+      "notes": "",
+      "imageUrl": "images/covers/catan-5-6-player-expansion.webp",
+      "scoreSheet": "",
+      "parentId": "catan",
+      "createdAt": 1767280568368,
+      "version": 1
+    },
+    {
+      "id": "catan-seafarers-5-6-player-expansion",
+      "name": "CATAN: Seafarers 5-6 Player Expansion",
+      "description": "Now five to six players can sail into the uncharted and explore and settle the mysterious islands near Catan! The 5-6 Player Expansion for The Seafarers of Catan allows you to add 1-2 more opponents without sacrificing ease of play. Try one of ten new exciting scenarios! Designed for 5-6 players, it adds even more drama to the award-winning game of seafaring, exploration, and trade.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "3-6",
+      "playtime": "60-120",
+      "genre": "Strategy",
+      "notes": "",
+      "imageUrl": "images/covers/catan-seafarers-5-6-player-expansion.webp",
+      "scoreSheet": "",
+      "parentId": "catan",
+      "createdAt": 1767282036662,
+      "version": 1
+    },
+    {
+      "id": "phase-10",
+      "name": "Phase 10",
+      "description": "A rummy-type card game where players compete to be the first to finish completing all ten phases. Phases include collecting runs of numbers, collecting certain number of a given colour cards, etc. The first player to finish completing the 10th phase wins. In case of ties, the player with the fewest number of points wins.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "2-6",
+      "playtime": "45",
+      "genre": "Card Game",
+      "notes": "",
+      "imageUrl": "images/covers/phase-10.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1767283329730,
+      "version": 1
+    },
+    {
+      "id": "inkling",
+      "name": "Inkling",
+      "description": "Inkling is a word game for 3-6 players with an innovative twist. Each turn, you play your letter cards in front of you, hoping the players next to you can glean the words you're trying to convey — but without the perfect letters you will need to get creative! How you go about that is up to you: rotate your cards, play them upside down or on their side, or have them overlap one another. Whatever it takes to get your meaning across...",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "3-6",
+      "playtime": "20",
+      "genre": "",
+      "notes": "",
+      "imageUrl": "images/covers/inkling.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1767467082480,
+      "version": 1
+    },
+    {
+      "id": "cascadia",
+      "name": "Cascadia",
+      "description": "In the game, you take turns building out your own terrain area and populating it with wildlife. You start with three hexagonal habitat tiles (with the five types of habitat in the game), and on a turn you choose a new habitat tile that's paired with a wildlife token, then place that tile next to your other ones and place the wildlife token on an appropriate habitat. (Each tile depicts 1-3 types of wildlife from the five types in the game, and you can place at most one tile on a habitat.) Four tiles are on display, with each tile being paired at random with a wildlife token, so you must make the best of what's available — unless you have a nature token to spend so that you can pick your choice of each item.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "1-4",
+      "playtime": "30-45",
+      "genre": "Strategy",
+      "notes": "",
+      "imageUrl": "images/covers/cascadia.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1767467168904,
+      "version": 1
+    },
+    {
+      "id": "codenames",
+      "name": "Codenames",
+      "description": "In Codenames, two teams compete to see who can make contact with all of their agents first. Lay out 25 cards, each bearing a single word. The spymasters look at a card showing the identity of each card, then take turns clueing their teammates. A clue consists of a single word and a number, with the number suggesting how many cards in play have some association to the given clue word. The teammates then identify one agent they think is on their team; if they're correct, they can keep guessing up to one more than the stated number of times; if the agent belongs to the opposing team or is an innocent bystander, the team's turn ends; and if they fingered the assassin, they lose the game.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "2-8",
+      "playtime": "15-30",
+      "genre": "Co-op, Party, Deduction",
+      "notes": "",
+      "imageUrl": "images/covers/codenames.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1767467401858,
+      "version": 1
+    },
+    {
+      "id": "ra",
+      "name": "RA",
+      "description": "Ra is an auction and set-collection game with an Ancient Egyptian theme. Each turn players are able to purchase lots of tiles with their bidding tiles (suns). Once a player has used up his or her suns, the other players continue until they do likewise, which may set up a situation with a single uncontested player bidding on tiles before the end of the round occurs. Tension builds because the round may end before all players have had a chance to win their three lots for the epoch. The various tiles either give immediate points, prevent negative points for not having certain types at the end of the round (epoch), or give points after the final round. The game lasts for three \"epochs\" (rounds). The game is easy to learn.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "2-5",
+      "playtime": "45-60",
+      "genre": "Auction, Strategy",
+      "notes": "",
+      "imageUrl": "images/covers/ra.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1767467504514,
+      "version": 1
+    },
+    {
+      "id": "star-wars-outer-rim",
+      "name": "Star Wars: Outer Rim",
+      "description": "In Outer Rim, you take on the role of an underworld denizen, setting out to make your mark on the galaxy. You'll travel the outer rim in your personal ship, hire legendary Star Wars characters to join your crew, and try to become the most famous (or infamous) outlaw in the galaxy!\n\nBut it won't be easy since the warring factions of the galaxy roam the outer rim, hunting down the scum that have proven to be a thorn in their side, and other scoundrels looking to make their mark see you as the perfect target to bring down to bolster their own reputation. Do you have what it takes to survive in the outer rim and become a living legend?",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "1-4",
+      "playtime": "120-180",
+      "genre": "",
+      "notes": "",
+      "imageUrl": "images/covers/star-wars-outer-rim.webp",
+      "scoreSheet": "",
+      "parentId": "",
+      "createdAt": 1767467661254,
+      "version": 1
+    },
+    {
+      "id": "star-wars-outer-rim-unfinished-business",
+      "name": "Star Wars: Outer Rim - Unfinished Business",
+      "description": "Unfinished Business, an expansion for Star Wars: Outer Rim, is packed with more of everything the game has to offer: characters, ships, gear, bounties, jobs, encounters, dice, and more! Two new tiles allow players to cross the galaxy by passing through the Core Worlds, and the new “favors” and “ambitions” change up how the game is played. Fire up your engines—it’s time to get down to business.",
+      "ownerIds": [
+        "whittalls"
+      ],
+      "players": "1-4",
+      "playtime": "120-180",
+      "genre": "",
+      "notes": "",
+      "imageUrl": "images/covers/star-wars-outer-rim-unfinished-business.webp",
+      "scoreSheet": "",
+      "parentId": "star-wars-outer-rim",
+      "createdAt": 1767467746407,
+      "version": 1
+    }
+  ]
+}

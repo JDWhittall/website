@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function editor() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function text(value, limit) {
+      return value is string && value.size() <= limit;
+    }
+    function link(value) {
+      return text(value, 2048) && (value == '' || value.matches('https://.+'));
+    }
+    function image(value) {
+      return link(value) || value.matches('images/(avatars|covers)/[a-zA-Z0-9_-]+[.](webp|jpg)');
+    }
+    function validName(name, limit) {
+      return text(name, limit) && name.matches('.*[^\\s].*');
+    }
+    function versioned(data) {
+      return data.version is int && (resource == null
+        ? data.version == 1
+        : data.version == resource.data.version + 1);
+    }
+
+    match /profiles/{id} {
+      allow read: if true;
+      allow create, update: if editor() && versioned(request.resource.data)
+        && request.resource.data.keys().hasOnly(['name', 'avatarUrl', 'version'])
+        && validName(request.resource.data.name, 60)
+        && image(request.resource.data.avatarUrl);
+    }
+
+    match /games/{id} {
+      function validGame(g) {
+        return g.keys().hasOnly(['name', 'description', 'genre', 'notes', 'ownerIds',
+            'parentId', 'players', 'playtime', 'imageUrl', 'scoreSheet', 'createdAt', 'version'])
+          && validName(g.name, 150)
+          && text(g.description, 10000) && text(g.genre, 200) && text(g.notes, 5000)
+          && g.ownerIds is list && g.ownerIds.size() > 0 && g.ownerIds.size() <= 100
+          && g.ownerIds[0] is string
+          && text(g.parentId, 150) && g.parentId != id
+          && text(g.players, 20) && text(g.playtime, 20)
+          && image(g.imageUrl) && link(g.scoreSheet)
+          && g.createdAt is int && (resource == null || g.createdAt == resource.data.createdAt);
+      }
+      allow read: if true;
+      allow create, update: if editor() && versioned(request.resource.data)
+        && validGame(request.resource.data);
+    }
+  }
+}
