@@ -1,7 +1,7 @@
 import * as store from "./store.js";
 import { setupCoverPicker } from "./cover-picker.js";
 import { isCatalogueImage } from "./covers.js";
-import { expandedPlayers, genres, key, matches, range, safeUrl, sortGames } from "./model.js";
+import { expandedPlayers, genres, key, matches, range, safeUrl, sortGames, unchanged } from "./model.js";
 import { $, avatar, button, cover, dialog, el, icon, meta, modal, playerLabel, toast } from "./ui.js";
 
 let library, visible = [], tab = "games";
@@ -290,6 +290,11 @@ async function edit(type, record = null, parentId = "") {
         if (item[field] && !range(item[field])) return fail("Use a number or range for " + field + ", such as 2 or 2–4.");
       }
       item.createdAt = record?.createdAt ?? Date.now();
+    }
+    if (unchanged(record, item)) {
+      dialog.close();
+      toast("No changes to save");
+      return;
     }
     item.id = record?.id ?? crypto.randomUUID();
     item.version = (record?.version ?? 0) + 1;

@@ -64,6 +64,14 @@ export function sortGames(games, sort) {
   return games.sort(compare[sort]);
 }
 
+// Owner checkboxes follow the current profile order, which can change on rename.
+export function unchanged(record, fields) {
+  return !!record && Object.entries(fields).every(([name, value]) => {
+    if (name !== "ownerIds") return record[name] === value;
+    return record.ownerIds.length === value.length && value.every(id => record.ownerIds.includes(id));
+  });
+}
+
 export function checkVersion(current, incoming) {
   if ((current?.version ?? 0) !== incoming.version - 1) {
     throw new Error("Someone else changed this record. Reload the page before editing again.");

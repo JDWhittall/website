@@ -58,9 +58,19 @@ If you see `auth/unauthorized-domain`, check the browser's exact hostname in Aut
 
 - Anyone can read all games, notes, ownership, links and profiles. Anyone signed in with Google can add or edit **any** game or profile. A profile is an owner label and has no login credentials. Keep private information out of public fields.
 - [Firestore rules](https://firebase.google.com/docs/firestore/security/rules-conditions) enforce the sign-in provider, allowed fields, sizes and record versions. Client deletes are denied. A Google account alone is enough to edit, so this policy also permits strangers with Google accounts to change the collection.
-- The app reads the `games` and `profiles` collections at page load. Reload to see edits from other devices. [Transactions](https://firebase.google.com/docs/firestore/manage-data/transactions) prevent an older version from silently overwriting a newer one. A failed cloud connection shows an error without switching to local storage.
+- Reload to see edits from other devices. [Transactions](https://firebase.google.com/docs/firestore/manage-data/transactions) prevent an older version from silently overwriting a newer one. A failed cloud connection shows an error without switching to local preview.
 - Images can use HTTPS URLs or bundled image paths. Score sheets require HTTPS. Players and playtime take a whole number or a range such as `2–4`. The playtime filter uses the upper end of the range.
 - DM Sans is bundled under the [SIL Open Font License](fonts/OFL.txt). Cover art and avatars retain their original ownership.
+
+## Firestore usage
+
+The first visit downloads the games and profiles, then caches those public records in this browser separately from local preview. Later loads use one [aggregation query](https://firebase.google.com/docs/firestore/query-data/aggregation-queries) per nonempty cached collection to check its record count and sum of versions. These checks [count towards the read quota](https://firebase.google.com/docs/firestore/pricing). There are no background listeners or timed refreshes.
+
+- Unchanged collections need no document downloads. Filtering, opening details, switching tabs, favourites and cover searches use no Firestore reads.
+- For new games, the app requests the newest records. For edits, it queries records above version 1, which can include older edits. It verifies the resulting count and version total. Mixed changes, new profiles and mismatches trigger a full read of the affected collection. If browser storage is unavailable, each load reads both collections.
+- Saving an unchanged form skips the transaction. A genuine save normally reads and writes one record and updates the cache after commit. A transaction can retry if another editor writes concurrently.
+
+Cache validation relies on the published rules requiring version 1 on creation, a version increment on every edit and no deletes. When editing directly in the Firebase console, increment the record's version too. After restoring a backup or bypassing versioning, remove the affected `gameshelf.cloud.v1.` entries from browser storage or change the cache key version in [cloud.js](js/cloud.js) for all visitors.
 
 ## Tests
 

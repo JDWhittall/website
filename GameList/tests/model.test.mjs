@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { checkVersion, expandedPlayers, matches, range, safeUrl, sortGames } from "../js/model.js";
+import { checkVersion, expandedPlayers, matches, range, safeUrl, sortGames, unchanged } from "../js/model.js";
 
 const { games, profiles } = JSON.parse(readFileSync(new URL("../library.json", import.meta.url)));
 test("snapshot keeps owners, base games and local images", () => {
@@ -57,6 +57,13 @@ test("links cannot execute script or access arbitrary local paths", () => {
     assert.equal(safeUrl(url, true), "");
   }
   assert.equal(safeUrl("https://example.org/game"), "https://example.org/game");
+});
+test("unchanged edits skip saving even if profile order changed", () => {
+  const game = { name: "CATAN", ownerIds: ["a", "b"], version: 2 };
+  assert.ok(unchanged(game, { name: "CATAN", ownerIds: ["b", "a"] }));
+  assert.equal(unchanged(game, { name: "CATAN", ownerIds: ["a"] }), false);
+  assert.equal(unchanged(game, { name: "Changed" }), false);
+  assert.equal(unchanged(null, { name: "New" }), false);
 });
 test("edits must follow the latest version", () => {
   checkVersion(undefined, { version: 1 });
