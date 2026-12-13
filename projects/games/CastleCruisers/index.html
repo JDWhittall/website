@@ -1,98 +1,31 @@
-<!DOCTYPE html>
-
-	<head>
-
-		<title>JDWhittall</title>
-
-		<meta name="description" content="My Superfun Portfolio Site Where I Have All My Things To Show">
-
-		<meta name="author" content="Josh Whittall">
-
-		<script src="https://www.w3schools.com/lib/w3.js"></script>
-
-		<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-
-		<link rel="stylesheet" href="\style\stylesheet.css">
-
-		<link rel="icon" href="/favicon.ico">
-
-	</head>
-
-
-
-	<body>
-		
-		<div class="sidebar">
-			<div w3-include-html="/external/sidebar.html"></div>
-			<script>
-				w3.includeHTML();
-			</script>
-		</div>
-
-		<div class="space">
-			
-		</div>
-
-		<div class="main">
-
-			<div class="content">
-
-				<center>
-				<img class="image" src="/resources/CastleCruisers.png" alt="" style="border-radius: 25px;">
-				<!--<iframe style=" height:512px; width: 910px; margin-left:5%; border-radius: 25px;" width="560" height="315" src="https://www.youtube.com/embed/gh_CIVD2FuI?controls=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>-->
-				<h1 class="gameHeader">Castle Cruisers</h1>
-				<div style="padding-bottom: 4%; color:#F29D00;">______________________________________________________________________________________________________________________________</div>
-				</center>
-
-				<div class="row"></div>
-
-				<div class="gameInfo">
-
-					<h2 class="gameHeader">INFO</h2>
-					<div style="margin:2%;">
-						<p>
-							Experience the adrenaline-fueled thrill of Castle Cruisers, a fast-paced sci-fi racing game set in a cosmic castle. Pilot your space racer through treacherous tracks, firing lasers at opponents and collecting power-ups for an edge. Ignite your engines, defy gravity, and become the ultimate champion!
-						</p>
-					</div>
-				</div>
-
-				<div class="gameAbout">
-
-					<h2 class="gameHeader">ABOUT</h2>
-					<div style="margin:2%;">
-						<p>
-							Castle Cruisers was the resulting game when the objective was to create a game based on drawing cards. Our team drew Racing, Sci-fi and Castle (or something along those lines I honestly can't remember). 4 weeks was not enough time for everything we had planned, predictably. My role was to create the controller for the car, making a hover vehicle meant I had to program all the physics for it from scratch. It was a fun little project that is sadly lacking a castle.
-						</p>
-					</div>
-				</div>
-
-				<div class="row"></div>
-
-				<div class="gameDownload">
-
-					<h2 class="gameHeader">PLAY</h2>
-					<p style="margin:2%;">To exit the game you can only use ALT+F4 or end the task in task manager</p>
-					<p style="margin:2%;">Controls are W, A, S and D to control the vehicle<br>
-					Space to brake<br>
-					Left Mouse Button to fire a laser<br>
-					</p>
-					<center>
-					<a class="download" href="/resources/Games/Castle Cruisers.rar" download style="border-radius: 25px; text-align: center; vertical-align: middle; padding:2%; margin-bottom: 10%;">
-						<i class="material-icons" style="font-size:72px; text-align: center; vertical-align: middle;">file_download</i>
-					</a></center>
-					<br><br>
-				</div>
-				<div class="gameDownload">
-
-					<h2 class="gameHeader">GALLERY</h2>
-						<img class="image" src="/resources/CastleCruisers.png" alt="" style="margin:20px;">
-				</div>
-				<br>
-
-			</div>
-
-		</div>
-
-	</body>
-
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Castle Cruisers · Josh Whittall</title>
+    <meta name="author" content="Josh Whittall">
+    <meta name="description" content="We had four weeks to make a sci-fi racing game. We got the hover car working, but never quite got to the castle.">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/style/portfolio.css">
+    <script defer src="/js/project-nav.js"></script>
+    <script defer src="/js/content-loader.js"></script>
+    <script defer src="/js/project-page.js"></script>
+</head>
+<body>
+    <aside>
+        <nav aria-label="Portfolio">
+            <a href="/">Home</a>
+            <a href="/projects/" aria-current="location">Projects</a>
+            <a class="lab" href="/lab/">The Lab</a>
+        </nav>
+    </aside>
+    <main class="project" data-project="castle-cruisers">
+        <a class="back" href="/projects/"><span aria-hidden="true">←</span> All projects</a>
+        <h1>Castle Cruisers</h1>
+        <div id="project-content">
+            <noscript>Enable JavaScript to load the game details.</noscript>
+        </div>
+    </main>
+</body>
 </html>

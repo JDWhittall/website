@@ -1,34 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-GB">
 <head>
-  <title>Paige — JDWhittall</title>
-  <meta name="description" content="My Superfun Portfolio Site Where I Have All My Things To Show">
-  <meta name="author" content="Josh Whittall">
-  <script src="https://www.w3schools.com/lib/w3.js"></script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-  <link rel="stylesheet" href="/style/stylesheet.css">
-  <link rel="icon" href="/favicon.ico">
-  <script>window.PROJECT_SLUG = "paige";</script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Paige · Josh Whittall</title>
+    <meta name="author" content="Josh Whittall">
+    <meta name="description" content="A tiny adventure about a girl trying to rescue her teddy bear from the Rat King.">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/style/portfolio.css">
+    <script defer src="/js/project-nav.js"></script>
+    <script defer src="/js/content-loader.js"></script>
+    <script defer src="/js/project-page.js"></script>
 </head>
 <body>
-  <div class="sidebar">
-    <div w3-include-html="/external/sidebar.html"></div>
-    <script>w3.includeHTML();</script>
-  </div>
-
-  <div class="space"></div>
-
-  <div class="main">
-    <div class="content" id="project-root">
-      <div w3-include-html="/external/project-page.html"></div>
-      <script>
-        // Re-run include for the nested project template
-        if (typeof w3 !== 'undefined') w3.includeHTML();
-      </script>
-    </div>
-  </div>
-
-  <script src="/js/content-loader.js"></script>
-  <script src="/js/project-page.js"></script>
+    <aside>
+        <nav aria-label="Portfolio">
+            <a href="/">Home</a>
+            <a href="/projects/" aria-current="location">Projects</a>
+            <a class="lab" href="/lab/">The Lab</a>
+        </nav>
+    </aside>
+    <main class="project" data-project="paige">
+        <a class="back" href="/projects/"><span aria-hidden="true">←</span> All projects</a>
+        <h1>Paige</h1>
+        <div id="project-content">
+            <noscript>Enable JavaScript to load the game details.</noscript>
+        </div>
+    </main>
 </body>
 </html>

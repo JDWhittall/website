@@ -1,64 +1,60 @@
-<!DOCTYPE html>
-
-	<head>
-
-		<title>JDWhittall</title>
-
-		<meta name="description" content="My Superfun Portfolio Site Where I Have All My Things To Show">
-
-		<meta name="author" content="Jathulioh">
-
-		<script src="https://www.w3schools.com/lib/w3.js"></script>
-		<script src="/js/project-button.js"></script>
-
-		<link rel="stylesheet" href="\style\stylesheet.css">
-		<link rel="stylesheet" href="\style\project-button-style.css">
-
-		<link rel="icon" href="/favicon.ico">
-
-		<link rel="stylesheet" href="/css/twentytwenty.css" type="text/css" media="screen" />
-
-	</head>
-
-	<body>
-		
-		<div class="sidebar">
-			<div w3-include-html="/external/sidebar.html"></div>
-			<script>
-				w3.includeHTML();
-			</script>
-		</div>
-
-		<div class="space">
-			Test?
-		</div>
-
-		<div class="main">
-			<div class="content">
-				<h1>Projects</h1>
-				<p>A show of my past work, current work and work to come</p>
-
-				<!--<center>PLACEHOLDER NAV BAR: Completed - Works in Progress</center>-->
-				<!--<project-button label="Test" description="A description for a game" image="/resources/placeholder.png" href="/"></project-button>-->
-
-				<div class="gallery">
-					<project-button label="Twist 'N Seek" description="A Freelance game I made for the puppet Twist" image="/resources/Twistnseek.png" href="games/twistnseek/"></project-button>
-
-					<project-button label="Rumble Raiders" description="The game I made in my 3rd and final year at university, an (ambitious) attempt at a pac-man style game with multiplayer" image="/resources/RumbleRaiders.png" href="games/rumble-raiders/"></project-button>
-
-					<project-button label="Recreant" description="Recreant was my 2nd year project. I learnt a lot about scope (yet again) this year as Recreant was the 6th idea we worked on" image="/resources/RecreantLogo.png" href="games/Recreant/"></project-button>
-
-					<project-button label="Paige" description="Is the last game I worked on in my 1st year and it was unfortunate circumstances that left it the way it is... whilst it's technically playable a lot of the team assigned to this seldom worked on the project" image="/resources/Paige.png" href="games/Paige/"></project-button>
-
-					<project-button label="Castle Cruisers" description="Another 1st year game and it was going to be a really cool wipeout style racing game, but we only had a 4 week limit on dev... I really learned about overscoping with this one" image="/resources/CastleCruisers.png" href="games/castle-cruisers/"></project-button>
-
-					<project-button label="Arcadia" description="One of the first ever projects I helped create at university in my 1st year, pretty simple but we had a 2 week limit" image="/resources/Arcadia.png" href="games/Arcadia/"></project-button>
-				</div>
-
-			</div>
-
-		</div>
-
-	</body>
-
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Projects · Josh Whittall</title>
+    <meta name="author" content="Josh Whittall">
+    <meta name="description" content="A selection of games I made at Falmouth University and my freelance work for Twist.">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/style/portfolio.css">
+    <script defer src="/js/project-nav.js"></script>
+</head>
+<body>
+    <aside>
+        <nav aria-label="Portfolio">
+            <a href="/">Home</a>
+            <a href="/projects/" aria-current="page">Projects</a>
+            <a class="lab" href="/lab/">The Lab</a>
+        </nav>
+    </aside>
+    <main>
+        <header>
+            <h1>My <span>projects</span></h1>
+            <p>Five games I made at Falmouth University and a freelance project for Twist.</p>
+        </header>
+        <div class="previews catalogue">
+            <a href="/projects/games/twistnseek/">
+                <img src="/resources/tns1.png" alt="">
+                <h2>Twist ’N Seek</h2>
+                <p>A hidden object game I made for Twist, based on the physical version.</p>
+            </a>
+            <a href="/projects/games/rumble-raiders/">
+                <img class="raiders" src="/resources/RumbleRaiders.png" alt="">
+                <h2>Rumble Raiders</h2>
+                <p>My final year project at Falmouth. Think Pac-Man with four players, traps and stolen loot.</p>
+            </a>
+            <a href="/projects/games/Recreant/">
+                <img src="/resources/recreant1.png" alt="">
+                <h2>Recreant</h2>
+                <p>A stealth game about sneaking past guards. It took us six ideas to get to this one.</p>
+            </a>
+            <a href="/projects/games/Paige/">
+                <img src="/resources/p1.png" alt="">
+                <h2>Paige</h2>
+                <p>A tiny adventure about a girl trying to rescue her teddy bear from the Rat King.</p>
+            </a>
+            <a href="/projects/games/castle-cruisers/">
+                <img src="/resources/CastleCruisers.png" alt="">
+                <h2>Castle Cruisers</h2>
+                <p>We had four weeks to make a sci-fi racing game. We got the hover car working, but never quite got to the castle.</p>
+            </a>
+            <a href="/projects/games/Arcadia/">
+                <img class="arcadia" src="/resources/Arcadia.png" alt="">
+                <h2>Arcadia</h2>
+                <p>My first university project. We had two weeks to make a platformer set in an ancient temple.</p>
+            </a>
+        </div>
+    </main>
+</body>
 </html>

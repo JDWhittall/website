@@ -1,161 +1,84 @@
-/**
- * Fills the shared project page template using window.PROJECT_SLUG and data/projects.json
- */
-(function () {
-  function setText(id, value) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = value == null ? '' : String(value);
-  }
+const root = document.getElementById("project-content");
+const slug = document.querySelector("main").dataset.project;
 
-  function setHtml(id, html) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.innerHTML = html || '';
-  }
+function addText(id, text) {
+    if (!text) return;
+    const section = document.getElementById(id);
+    section.insertAdjacentHTML("beforeend", ContentLoader.paragraphsToHtml(text));
+    section.hidden = false;
+}
 
-  function setImg(id, src, alt) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    if (!src) {
-      el.style.display = 'none';
-      return;
-    }
-    el.style.display = '';
-    el.src = resolveAsset(src);
-    if (alt) el.alt = alt;
-  }
-
-  function resolveAsset(src) {
-    if (!src) return '';
-    if (/^https?:\/\//i.test(src) || src.startsWith('/')) return src;
-    // Project pages live at /projects/games/{slug}/ so resources need ../../
-    if (src.startsWith('resources/')) return '../../' + src;
-    return src;
-  }
-
-  function paragraphsHtml(text) {
-    if (!text) return '';
-    if (window.ContentLoader && ContentLoader.paragraphsToHtml) {
-      return ContentLoader.paragraphsToHtml(text);
-    }
-    return String(text)
-      .split(/\n\n+/)
-      .map(function (p) {
-        return '<p>' + p.replace(/</g, '&lt;').replace(/\n/g, '<br>') + '</p>';
-      })
-      .join('');
-  }
-
-  function renderProject(project) {
-    if (!project) {
-      setHtml('project-info-body', '<p>Project not found.</p>');
-      return;
-    }
-
-    setText('project-title', project.title || project.slug || '');
-    if (project.title) document.title = project.title + ' — JDWhittall';
-
-    setImg('project-cover', project.cover_image, project.title || '');
-
-    var trailer = document.getElementById('project-trailer');
-    if (trailer) {
-      if (project.trailer_embed) {
-        trailer.style.display = '';
-        trailer.innerHTML = project.trailer_embed;
-      } else {
-        trailer.style.display = 'none';
-        trailer.innerHTML = '';
-      }
-    }
-
-    setHtml('project-info-body', paragraphsHtml(project.info));
-    setHtml('project-about-body', paragraphsHtml(project.about));
-
-    var play = document.getElementById('project-play-links');
-    if (play) {
-      play.innerHTML = '';
-      var links = project.play_links || [];
-      links.forEach(function (link) {
-        var a = document.createElement('a');
-        a.href = link.url || '#';
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.style.cssText =
-          'border-radius: 25px; text-align: center; vertical-align: middle; padding:2%; margin-bottom: 10%; display:inline-block;';
-        if (link.badge_image) {
-          var img = document.createElement('img');
-          img.className = 'image';
-          img.src = resolveAsset(link.badge_image);
-          img.alt = link.label || 'Play';
-          img.style.cssText = 'height:128px; width: auto; border-radius: 25px;';
-          a.appendChild(img);
+function addPlayLinks(project) {
+    const container = document.getElementById("play-links");
+    for (const link of project.play_links || []) {
+        const anchor = document.createElement("a");
+        anchor.href = link.url;
+        if (anchor.origin === location.origin && anchor.pathname.endsWith(".rar")) {
+            anchor.download = "";
+            anchor.textContent = "Download " + project.title + " (.rar)";
         } else {
-          a.textContent = link.label || link.url || 'Play';
+            anchor.target = "_blank";
+            anchor.rel = "noopener noreferrer";
+            anchor.textContent = "Play on " + link.label;
         }
-        play.appendChild(a);
-      });
+        container.append(anchor);
+        container.hidden = false;
     }
+}
 
-    var gallery = document.getElementById('project-gallery');
-    if (gallery) {
-      gallery.innerHTML = '';
-      (project.gallery || []).forEach(function (src) {
-        var img = document.createElement('img');
-        img.className = 'image';
-        img.src = resolveAsset(src);
-        img.alt = '';
-        img.style.cssText = 'margin:20px; width:45%;';
-        gallery.appendChild(img);
-      });
+function addTrailer(project) {
+    if (!project.trailer_embed) return;
+    // Preserve the player URL and permissions while letting the stylesheet size it.
+    const embed = new DOMParser().parseFromString(project.trailer_embed, "text/html");
+    const player = embed.querySelector("iframe");
+    if (!player) return;
+    player.removeAttribute("style");
+    player.removeAttribute("width");
+    player.removeAttribute("height");
+    player.title = project.title + " trailer";
+    const trailer = document.getElementById("project-trailer");
+    trailer.append(player);
+    trailer.hidden = false;
+}
+
+function addGallery(project) {
+    const gallery = document.getElementById("project-gallery");
+    const images = (project.gallery || []).map((src, index) => ({
+        src, alt: project.title + " screenshot " + (index + 1)
+    }));
+    // Lead with gameplay where available, followed by the cover and remaining shots.
+    if (project.cover_image) {
+        images.splice(1, 0, { src: project.cover_image, alt: project.title + " cover" });
     }
-  }
-
-  function boot() {
-    var slug = window.PROJECT_SLUG;
-    if (!slug) {
-      console.warn('project-page.js: window.PROJECT_SLUG is not set');
-      return;
+    for (const {src, alt} of images) {
+        const link = document.createElement("a");
+        link.href = src;
+        const image = document.createElement("img");
+        image.src = src;
+        image.alt = alt;
+        link.append(image);
+        gallery.append(link);
     }
+}
 
-    function run() {
-      if (window.ContentLoader) {
-        ContentLoader.getBySlug('projects', slug).then(renderProject).catch(function (e) {
-          console.error(e);
-          setHtml('project-info-body', '<p>Failed to load project data.</p>');
-        });
-      } else {
-        fetch('/data/projects.json')
-          .then(function (r) {
-            return r.json();
-          })
-          .then(function (data) {
-            var project = Array.isArray(data)
-              ? data.find(function (p) {
-                  return p.slug === slug;
-                })
-              : data[slug];
-            renderProject(project);
-          });
-      }
-    }
+async function loadProject() {
+    const [response, project] = await Promise.all([
+        fetch("/external/project-page.html"),
+        ContentLoader.getBySlug("projects", slug)
+    ]);
+    if (!response.ok || !project) throw new Error("Missing project template or data for " + slug);
 
-    // Wait for w3-include of project-page.html if present
-    var tries = 0;
-    function waitForDom() {
-      if (document.getElementById('project-title') || tries > 40) {
-        run();
-        return;
-      }
-      tries += 1;
-      setTimeout(waitForDom, 50);
-    }
-    waitForDom();
-  }
+    root.innerHTML = await response.text();
+    document.querySelector("h1").textContent = project.title;
+    addText("project-info", project.info);
+    addText("project-about", project.about);
+    addText("project-controls", project.controls);
+    addPlayLinks(project);
+    addGallery(project);
+    addTrailer(project);
+}
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-})();
+loadProject().catch(error => {
+    console.error(error);
+    root.textContent = "Couldn’t load the game details. Please reload the page to try again.";
+});

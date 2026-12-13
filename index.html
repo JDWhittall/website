@@ -1,87 +1,100 @@
-<!DOCTYPE html>
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Josh Whittall · Games Programmer</title>
+    <meta name="author" content="Josh Whittall">
+    <meta name="description" content="I’m Josh Whittall, a games programmer who studied at Falmouth University. Here are a few of my games and what I worked on.">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/style/portfolio.css">
+</head>
+<body>
+    <aside>
+        <a class="profile" href="/">
+            <img src="/resources/profile.jpg" width="128" height="128" alt="">
+            <span>Josh Whittall<small>Games programmer</small></span>
+        </a>
+        <nav aria-label="Portfolio">
+            <a href="/" aria-current="page">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m3 10 9-8 9 8v11h-6v-8H9v8H3z"/>
+                </svg>
+                Home
+            </a>
+            <a href="/projects/">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/>
+                </svg>
+                Projects
+            </a>
+            <a class="lab" href="/lab/">
+                <svg aria-hidden="true"><use href="/lab/icons.svg#flask"/></svg>
+                The Lab
+            </a>
+        </nav>
+    </aside>
 
-	<head>
+    <main>
+        <header>
+            <h1>Hey, I’m <span>Josh!</span></h1>
+            <p>I’m a games programmer who studied game development at Falmouth University. I love getting an idea out of my head and into a game I can play.</p>
+            <p>I use Unity and Unreal Engine to make games and prototypes. I also build websites, write Java applications and make music.</p>
+        </header>
 
-		<title>JDWhittall</title>
+        <section class="games" aria-labelledby="games-heading">
+            <div class="heading">
+                <h2 id="games-heading">Some of my games</h2>
+                <a href="/projects/">All projects <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="previews">
+                <a href="/projects/games/rumble-raiders/">
+                    <img class="raiders" src="/resources/RumbleRaiders.png" alt="">
+                    <h3>Rumble Raiders</h3>
+                    <p>My first go at online multiplayer.</p>
+                </a>
+                <a href="/projects/games/Recreant/">
+                    <img src="/resources/recreant1.png" alt="">
+                    <h3>Recreant</h3>
+                    <p>I coded the AI and wrote the trailer music.</p>
+                </a>
+                <a href="/projects/games/Arcadia/">
+                    <img class="arcadia" src="/resources/Arcadia.png" alt="">
+                    <h3>Arcadia</h3>
+                    <p>Turns out moving platforms don’t “just work”.</p>
+                </a>
+            </div>
+        </section>
 
-		<meta name="description" content="My Superfun Portfolio Site Where I Have All My Things To Show">
-
-		<meta name="author" content="Josh Whittall">
-
-		<script src="https://www.w3schools.com/lib/w3.js"></script>
-
-		<link rel="stylesheet" href="style\stylesheet.css">
-
-		<link rel="icon" href="favicon.ico">
-
-	</head>
-
-
-
-	<body>
-		
-		<div class="sidebar">
-			<div w3-include-html="external/sidebar.html"></div>
-			<script>
-				w3.includeHTML();
-			</script>
-		</div>
-
-		<div class="space">
-			
-		</div>
-
-		<div class="main">
-
-			<div class="content">
-				<div>
-					<h1>Hey There!</h1>
-					<h2>Josh here and welcome to my website</h2>
-					<br>
-					<p>A little bit about me (but there is (or will be) much cooler things to look at around here)</p>
-					<p>I am a passionate games programmer who pursued game development studies at Falmouth University. I thoroughly enjoy the art of creating, I find programming truly captivating, especially when I see my work come to life. It's immensely satisfying to witness ideas transform into reality through code.</p>
-					<br>
-					<h2>What do I create exactly?</h2>
-					<p>I love creating games and prototypes using engines like Unity and Unreal. Additionally, I have experience in web development and building applications with Java. Music production is another passion of mine that brings me joy and allows me to express my creativity.</p>
-					<br>
-					<h2>What's your skillset?</h2>
-					<p>My skillset has been honed through a multitude of completed and ongoing projects, marked by countless trials and errors. This hands-on experience has shaped my proficiency in various programming languages, encompassing a deep understanding of different professional software tools. Moreover, I have cultivated valuable teamwork and management skills throughout my journey. <br><br> Additionally, I have a versatile approach, collaborating seamlessly with other disciplines like Art and Design. I possess the ability to create tools and facilitate the integration of work from fellow team members. This adaptability and multidisciplinary expertise allow me to contribute effectively across different aspects of the development process.</p>
-				</div>
-				<center><table>
-					<tr>
-						<th style="border:0px;">Skills</th>
-						<th style="border:0px;">Tools</th>
-					</tr>
-					<tr>
-						<td style="border:0px;">&bull; C#</td>
-						<td style="border:0px;">&bull; Unity Engine</td>
-					</tr>
-					<tr>
-						<td style="border:0px;">&bull; Java</td>
-						<td style="border:0px;">&bull; Visual Studio</td>
-					</tr>
-					<tr>
-						<td style="border:0px;">&bull; JavaScript</td>
-						<td style="border:0px;">&bull; JetBrains Suite</td>
-					</tr>
-					<tr>
-						<td style="border:0px;">&bull; PHP</td>
-						<td style="border:0px;">&bull; Git</td>
-					</tr>
-					<tr>
-						<td style="border:0px;">&bull; MySQL</td>
-						<td style="border:0px;">&bull; BitBucket</td>
-					</tr>
-					<tr>
-						<td style="border:0px;">&bull; HTML/CSS</td>
-						<td style="border:0px;">&bull; AI-Assisted Development Tools</td>
-					</tr>
-				</table></center>
-
-			</div>
-
-		</div>
-
-	</body>
-
+        <div class="experience">
+            <section>
+                <h2>Working with a team</h2>
+                <p>I’ve learnt a lot about teamwork and managing projects through trial and error. I work with artists and designers, building tools to help them get their work into the game.</p>
+                <p>On <a href="/projects/games/Recreant/">Recreant</a>, I worked with the artists on the shaders that gave the game its look.</p>
+            </section>
+            <section>
+                <h2>Skills</h2>
+                <ul>
+                    <li>C#</li>
+                    <li>Java</li>
+                    <li>JavaScript</li>
+                    <li>PHP</li>
+                    <li>MySQL</li>
+                    <li>HTML &amp; CSS</li>
+                </ul>
+            </section>
+            <section>
+                <h2>Tools</h2>
+                <ul>
+                    <li>Unity</li>
+                    <li>Visual Studio</li>
+                    <li>JetBrains IDEs</li>
+                    <li>Git</li>
+                    <li>Bitbucket</li>
+                    <li>AI-assisted development tools</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+</body>
 </html>
