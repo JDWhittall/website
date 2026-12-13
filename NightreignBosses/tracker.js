@@ -20,20 +20,6 @@ const nightfarers = [
 const OUT = -2;
 const READY = -1;
 
-// Each row follows columns C through H. COUNTIF("<>") includes "Gamer" and "-".
-function initialState() {
-  return {
-    clears: [
-      "111111", "111111", "111111", "111111", "111111",
-      "111011", "111110", "101000", "111010", "000000",
-    ],
-    picks: [OUT, OUT, OUT, 5, 7, OUT],
-    locks: players.map(() => false),
-    unique: true,
-    roll: 0,
-  };
-}
-
 function validState(s) {
   const validList = (list, length, test) =>
     Array.isArray(list) && list.length === length && list.every(test);

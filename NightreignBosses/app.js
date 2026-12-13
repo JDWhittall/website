@@ -1,5 +1,6 @@
 "use strict";
 
+const $ = selector => document.querySelector(selector);
 const paths = {
   swords: '<path d="m3 3 4 1 12 13-2 2L4 7zM14 19l5-5m-1 4 4 4m-19 0 4-4m-3-4 6 6m-4-3 4-4m4-4 4-5 4-1-1 4-5 5"/>',
   dice: '<path d="m12 1 10 6v10l-10 6-10-6V7zM2 7l10 5 10-5M12 12v11"/><path stroke-width="2.4" d="M12 6.5h.01M6 12h.01M9 16.5h.01M16 16h.01M19 11.5h.01"/>',
@@ -33,13 +34,10 @@ document.querySelectorAll("nav button").forEach(button => {
   button.onclick = () => document.getElementById(button.dataset.target).scrollIntoView();
 });
 
-const party = partyURL(location.hash);
-let state = initialState();
+let state;
 let revealed = false;
-let connected = !party;
+let connected = false;
 let busy = false;
-let saveShared;
-let temporary = false;
 let toastTimer;
 
 function toast(text) {
@@ -56,28 +54,15 @@ function status(text, live = false) {
 async function change(action) {
   if (!connected || busy) return;
   busy = true;
+  $("main").inert = true;
   try {
-    if (party) {
-      document.querySelector("main").inert = true;
-      await saveShared(action);
-    } else {
-      const next = edit(temporary ? state : localState(), action);
-      if (!remember(localKey, JSON.stringify(next))) {
-        temporary = true;
-        status("Unsaved");
-        toast("Browser storage unavailable. Changes last until you reload.");
-      } else if (temporary) {
-        temporary = false;
-        status("Local save");
-      }
-      display(next);
-    }
+    await saveShared(action);
   } catch (e) {
     toast(e.message);
     display(state);
   } finally {
     busy = false;
-    document.querySelector("main").inert = !connected;
+    $("main").inert = !connected;
   }
 }
 
@@ -203,8 +188,8 @@ function updateShuffle(rolled) {
   $("#roll").title = canRoll(state) ? "" : "Select at least one unlocked player";
 }
 
-function display(next, notify = true) {
-  const rolled = notify && next.roll > state.roll;
+function display(next) {
+  const rolled = state && next.roll > state.roll;
   state = next;
   updateTable();
   updateShuffle(rolled);
@@ -215,30 +200,37 @@ function display(next, notify = true) {
 
 $("#unique").onchange = event => change({ type: "unique", value: event.target.checked });
 $("#roll").onclick = () => change({ type: "roll" });
-window.addEventListener("hashchange", () => {
-  if (partyURL(location.hash) !== party || location.hash.startsWith("#party=")) location.reload();
-});
+
+// Old invites now open the same public tracker as a plain page visit.
+if (location.hash.startsWith("#party=")) {
+  history.replaceState(null, "", location.href.split("#")[0]);
+}
+const invite = $("#invite");
+invite.value = location.protocol === "file:"
+  ? "https://jdwhittall.com/NightreignBosses/"
+  : location.origin + location.pathname;
+$("#share").onclick = () => {
+  $("#message").textContent = "";
+  $("#sharing").showModal();
+};
+$("#copy-link").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(invite.value);
+    $("#message").textContent = "Tracker link copied.";
+  } catch {
+    invite.select();
+    $("#message").textContent = "Copy the selected link manually.";
+  }
+};
 
 makeTable();
-display(state);
-setupSharing(() => state, Boolean(party));
-if (party) {
-  status("Connecting…");
-  $("main").inert = true;
-  let loaded = false;
-  saveShared = liveParty(party, next => {
-    display(next, loaded);
-    loaded = true;
-  }, online => {
-    connected = online;
-    $("main").inert = busy || !connected;
-    status(online ? "Live sync" : "Reconnecting…", online);
-    if (!online && !loaded) toast("Can’t reach this party. Check your link and database rules.");
-  });
-} else {
-  if (location.hash.startsWith("#party=")) toast("Invalid party link. Showing your local save.");
-  try { display(localState(), false); } catch (e) { toast(e.message); }
-  window.addEventListener("storage", event => {
-    if (event.key === localKey) display(localState());
-  });
-}
+const saveShared = liveTracker(next => {
+  display(next);
+  $("#loading").hidden = true;
+  $("main").hidden = false;
+}, online => {
+  connected = online;
+  $("main").inert = busy || !connected;
+  status(online ? "Live sync" : "Reconnecting…", online);
+  if (!online && !state) $("#loading").textContent = "Can’t reach the tracker. Retrying automatically…";
+});

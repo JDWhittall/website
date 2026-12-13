@@ -2,21 +2,19 @@
 
 Open `index.html` to preview the tracker. For GitHub Pages, publish this folder alongside the existing site and open `/NightreignBosses/`. A VPS can serve the same files over HTTPS. No build or server code is needed. The page loads its font and artwork locally.
 
-The site needs `index.html`, `style.css`, `tracker.js`, `sharing.js`, `app.js` and `assets/`. Keep the workbook off the web server. A public site exposes the six first names and starting scores in `tracker.js`. The extra boss is hidden from the page and totals until a viewer turns spoilers on. The setting resets on reload. Someone reading the source can see the boss list.
+The site needs `index.html`, `style.css`, `tracker.js`, `sharing.js`, `app.js` and `assets/`. Keep the workbook off the web server.
 
 ## Shared progress
 
-[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) serves the static files. [Firebase Realtime Database](https://firebase.google.com/docs/database/rest/retrieve-data#streaming-from-the-rest-api) stores each shared party and streams changes to open browsers.
+Open [the tracker](https://jdwhittall.com/NightreignBosses/) to join the same Firebase tracker on every device. Older party links still work. **Share tracker** copies the ordinary page URL. No setup, invite or sign-in is required.
 
-1. Open the hosted page. Check the starting scores and change any ticks you need. The workbook counts every nonblank mark, including the dash for David against Darkdrift Knight and “Gamer” for Kathryn against Gaping Jaw.
-2. One person opens **Share party** and selects **Set up live sharing**. Follow the instructions to create a new, dedicated Realtime Database in the [Firebase console](https://console.firebase.google.com/). Keep the tracker tab open during setup.
-3. Click **Copy rules** in the tracker. Publish those rules in the database's Rules tab. They grant access to one randomly generated party path and reject stale writes. Replacing the rules in an existing database could lock other apps out.
-4. Paste the root database URL into the tracker and click **Create shared party**. This copies the current progress and shuffle to the database. Use **Copy party link** and send it privately. Everyone should bookmark that exact link and check that **Live sync** appears.
-5. Tick players under **Playing** and click **Roll Nightfarers**. Everyone using the same link can edit all players. Locks keep a pick across rolls. **Force unique** prevents repeats and clears any conflicting unlocked picks when switched on.
+**Anyone who visits can edit all six players’ scores and roll for the whole group.** The Firebase record address in `sharing.js` is public by design. Leave access to the rest of the database locked. Keep an occasional backup of the record in case someone changes or corrupts the tracker. To end public access, revoke that path in the Firebase rules. Removing the address from the page alone won’t revoke access.
 
-The plain site URL opens a separate local save. Browser storage belongs to the current site and device. If you have joined a party here before, **Share party** offers a link back to it. Changing the hosting domain requires replacing the part of the invite before `#party=` with the new page address.
+- Wait for **Live sync** before editing. If the connection drops, edits pause until Firebase reconnects. The tracker ignores old local saves and never uploads them.
+- Tick players under **Playing** and click **Roll Nightfarers**. Locks keep a pick across rolls. **Force unique** prevents repeats and clears conflicting unlocked picks when switched on.
+- **Spoilers off** hides the extra boss from the page and totals. Revealing the boss only affects the current page until reload.
 
-Treat the party link and generated rules as edit credentials. Access is by possession of the link, with no sign-in. Keep them out of the repository. To revoke access, remove the party rule in Firebase. Published rules for a new party replace access to the old one. For more detail see [Firebase rule behaviour](https://firebase.google.com/docs/database/security/core-syntax).
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) serves the static files. [Firebase Realtime Database](https://firebase.google.com/docs/database/rest/retrieve-data#streaming-from-the-rest-api) stores progress and streams changes to open browsers. The existing database rules require each save to increment the revision, so the browser can retry edits made at the same time.
 
 <details>
 <summary>Hidden row reference (spoilers)</summary>

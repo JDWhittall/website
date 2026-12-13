@@ -7,10 +7,10 @@
   <meta name="referrer" content="no-referrer">
   <title>Nightreign · Expedition Tracker</title>
   <link rel="icon" href="assets/sigil.svg">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="tracker.js"></script>
-  <script defer src="sharing.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="tracker.js?v=2"></script>
+  <script defer src="sharing.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <header class="hero wrap">
@@ -20,11 +20,12 @@
       <span class="subtitle">Expedition Tracker</span>
     </h1>
     <div class="tools">
-      <span id="status" role="status">Local save</span>
-      <button id="share" class="outline" aria-haspopup="dialog"><span data-icon="group"></span>Share party</button>
+      <span id="status" role="status">Connecting…</span>
+      <button id="share" class="outline" aria-haspopup="dialog"><span data-icon="group"></span>Share tracker</button>
     </div>
   </header>
-  <main class="wrap">
+  <p id="loading" class="wrap" role="status">Loading shared progress…</p>
+  <main class="wrap" hidden inert>
     <nav aria-label="Tracker views">
       <button class="outline" data-target="progress" data-icon="swords">Boss progress</button>
       <button class="outline" data-target="shuffle" data-icon="dice">Shuffle</button>
@@ -68,36 +69,14 @@
     <h2 id="help-title">Nightfarer Shuffle</h2>
     <p>Tick everyone who’s playing, then roll to assign each of them a Nightfarer. Use the dropdown to choose one yourself.</p>
     <p>Lock a pick to keep it on the next roll. <strong>Force unique</strong> gives each player a different Nightfarer, including locked picks.</p>
-    <p>In a shared party, everyone sees the same selections, locks and rolls.</p>
+    <p>Everyone sees the same selections, locks and rolls.</p>
   </dialog>
   <dialog id="sharing" aria-labelledby="sharing-title">
     <button class="quiet close" aria-label="Close" data-icon="close"></button>
-    <h2 id="sharing-title">Share party</h2>
-    <div id="local-info">
-      <p>This tracker saves in your browser. To sync progress and rolls across devices, one person needs to connect a Firebase Realtime Database.</p>
-      <a id="previous" hidden>Reopen shared party</a>
-      <details id="setup">
-        <summary>Set up live sharing</summary>
-        <form id="connect">
-          <ol>
-            <li>Create a <strong>new, dedicated</strong> Realtime Database in the <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">Firebase console</a>. Start in locked mode.</li>
-            <li>In its Rules tab, replace the default rules with these and click Publish. Use an empty database. Replacing existing rules changes access to other data.</li>
-          </ol>
-          <button type="button" id="copy-rules" class="outline" data-icon="copy">Copy rules</button>
-          <details><summary>View rules</summary><textarea id="rules" readonly aria-label="Firebase rules" rows="6"></textarea></details>
-          <label for="url">3. Paste the database URL</label>
-          <input type="url" id="url" placeholder="https://your-project.firebaseio.com" required autocomplete="off">
-          <p>Creating a party copies your current tracker to Firebase. Anyone with the link can view and edit it. Keep the link and rules private.</p>
-          <button class="primary" type="submit">Create shared party</button>
-        </form>
-      </details>
-    </div>
-    <div id="shared-info" hidden>
-      <p>Send this link to your friends. Anyone with the link can edit progress and roll for everyone. Spoiler settings stay on each device.</p>
-      <input readonly id="invite" aria-label="Party link">
-      <button id="copy-link" class="primary" data-icon="copy">Copy party link</button>
-      <a id="leave">Return to local save</a>
-    </div>
+    <h2 id="sharing-title">Share tracker</h2>
+    <p>Anyone who visits this page can edit progress and roll for everyone. Spoilers stay hidden until each viewer chooses to reveal them.</p>
+    <input readonly id="invite" aria-label="Tracker link">
+    <button id="copy-link" class="primary" data-icon="copy">Copy tracker link</button>
     <p role="alert" id="message"></p>
   </dialog>
   <div id="toast" role="status"></div>
