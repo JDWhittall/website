@@ -49,7 +49,7 @@ async function find() {
   results.replaceChildren();
   const term = query.value.trim();
   if (!term) {
-    status.textContent = "Enter a game name or a BoardGameGeek link.";
+    status.textContent = "Enter a game name or paste a game link.";
     return;
   }
   status.textContent = "Looking for editions…";
@@ -59,7 +59,14 @@ async function find() {
     if (current !== controller) return;
     status.textContent = covers.length
       ? "English editions first"
-      : "No covers found. Try a shorter name or a BoardGameGeek game link.";
+      : "No covers found. Try another name or paste a game link.";
+    if (!covers.length && !/^(https?:|bgg[: #])/i.test(term)) {
+      const link = el("a", "", "Find the game on BoardGameGeek ↗");
+      link.href = "https://boardgamegeek.com/search/boardgame?q=" + encodeURIComponent(term);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      status.append(" ", link);
+    }
     results.replaceChildren(...covers.map(resultTile));
     results.scrollTop = 0;
   } catch (error) {

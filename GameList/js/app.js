@@ -1,8 +1,8 @@
 import * as store from "./store.js";
 import { setupCoverPicker } from "./cover-picker.js";
 import { isCatalogueImage } from "./covers.js";
-import { genres, key, matches, range, safeUrl, sortGames } from "./model.js";
-import { $, avatar, button, cover, dialog, el, icon, meta, modal, toast } from "./ui.js";
+import { expandedPlayers, genres, key, matches, range, safeUrl, sortGames } from "./model.js";
+import { $, avatar, button, cover, dialog, el, icon, meta, modal, playerLabel, toast } from "./ui.js";
 
 let library, visible = [], tab = "games";
 const filters = $("#filters");
@@ -41,7 +41,7 @@ function favourite(game) {
   return control;
 }
 
-function card(game) {
+function card(game, expanded) {
   const item = el("article", "card");
   const art = cover(game, library.games.indexOf(game));
   const info = el("div", "info");
@@ -62,7 +62,7 @@ function card(game) {
     badge.setAttribute("aria-label", badge.title);
     people.append(badge);
   }
-  info.append(heading, meta(game), people);
+  info.append(heading, meta(game, expanded), people);
   if (game.parentId) info.prepend(el("div", "eyebrow", "Expansion · " + (parent(game)?.name ?? "Unknown game")));
   item.append(art, info, favourite(game));
   return item;
@@ -70,7 +70,8 @@ function card(game) {
 
 function detail(game, picked = false) {
   const content = el("div", "detail");
-  content.append(cover(game, library.games.indexOf(game)), meta(game));
+  const expansions = children(game);
+  content.append(cover(game, library.games.indexOf(game)), meta(game, expandedPlayers(game, expansions)));
   if (game.genre) content.append(el("div", "genres", genres(game).join("  ·  ")));
   const links = el("div", "links");
   owners(game).forEach(p => {
@@ -88,13 +89,14 @@ function detail(game, picked = false) {
     score.rel = "noopener noreferrer";
     content.append(score);
   }
-  const related = game.parentId ? [parent(game)].filter(Boolean) : children(game);
+  const related = game.parentId ? [parent(game)].filter(Boolean) : expansions;
   if (related.length) {
     content.append(el("h3", "", game.parentId ? "Base game" : "Expansions"));
     related.forEach(g => {
-      const link = button(g.name, () => detail(g), "related");
-      link.prepend(cover(g, library.games.indexOf(g)));
-      link.append(icon("arrow"));
+      const link = button("", () => detail(g), "related");
+      const label = el("span", "", g.name);
+      if (g.players) label.append(el("small", "", playerLabel(g.players)));
+      link.append(cover(g, library.games.indexOf(g)), label, icon("arrow"));
       content.append(link);
     });
   }
@@ -135,7 +137,8 @@ function refresh() {
 function renderCards() {
   const query = Object.fromEntries(new FormData(filters));
   const filtered = Object.values(query).some(Boolean);
-  const results = library.games.filter(g => matches(g, query, library.profiles, parent(g)));
+  const expanded = new Map(library.games.filter(base).map(g => [g, expandedPlayers(g, children(g), query)]));
+  const results = library.games.filter(g => matches(g, query, library.profiles, parent(g), expanded.get(g)));
   // Include a matching expansion directly when its base game doesn't match.
   const groups = {
     games: results.filter(g => base(g) || (filtered && !results.includes(parent(g)))),
@@ -149,7 +152,7 @@ function renderCards() {
   $("#pick").disabled = !visible.length;
   $("#clear").hidden = !filtered;
   $("#count").textContent = filtered ? plural(visible.length, "result") : "";
-  $("#cards").replaceChildren(...visible.map(card));
+  $("#cards").replaceChildren(...visible.map(game => card(game, expanded.get(game))));
   if (!visible.length) {
     const empty = el("div", "empty");
     if (filtered) empty.append(el("h2", "", "No matches"), "Try another filter or collection.");

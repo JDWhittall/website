@@ -6,8 +6,30 @@ test("direct game and expansion links skip the title search", async t => {
   t.mock.method(globalThis, "fetch", () => assert.fail("Unexpected network request"));
   assert.deepEqual(await gameIds("https://boardgamegeek.com/boardgame/13/catan"), ["13"]);
   assert.deepEqual(await gameIds("boardgamegeek.com/boardgameexpansion/926/"), ["926"]);
+  assert.deepEqual(await gameIds("https://boardgamegeek.com/boardgamecompilation/148931/coup-reformation"), ["148931"]);
   assert.deepEqual(await gameIds("bgg:13"), ["13"]);
   await assert.rejects(gameIds("https://example.org/boardgame/13"), /BoardGameGeek/);
+});
+
+test("known expansion names work without a Wikidata entry", async t => {
+  t.mock.method(globalThis, "fetch", () => assert.fail("Unexpected network request"));
+  assert.deepEqual(await gameIds("Coup: Reformation"), ["148931"]);
+  assert.deepEqual(await gameIds("COUP – Reformation"), ["148931"]);
+  assert.deepEqual(await gameIds("Coup: Reformation (2nd Edition)"), ["148931"]);
+  assert.deepEqual(await gameIds("Catan: Cities & Knights"), ["926"]);
+  assert.deepEqual(await gameIds("Catan: Cities and Knights"), ["926"]);
+  assert.deepEqual(await gameIds("7 Wonders: Cities"), ["111661", "316378"]);
+});
+
+test("BoardGamePrices links resolve to a specific edition even without a BGG ID", async t => {
+  const image = "https://d2qg6c07ydxh2f.cloudfront.net/items/04/img_91504_MAIN.png";
+  t.mock.method(globalThis, "fetch", async url => {
+    assert.equal(url.searchParams.get("id"), "91504");
+    assert.equal(url.searchParams.has("eid"), false);
+    return Response.json({ items: [{ id: 91504, name: "Catan", image }] });
+  });
+  const results = await lookupCovers("https://boardgameprices.co.uk/item/show/91504/catan");
+  assert.deepEqual(results.map(result => result.image), [image]);
 });
 
 test("title search keeps distinct artwork and reuses cached editions by ID", async t => {

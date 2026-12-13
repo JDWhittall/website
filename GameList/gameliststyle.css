@@ -174,6 +174,7 @@ h2 { letter-spacing: -.035em; line-height: 1.22; font-size: 1.27rem; font-weight
 .meta { color: var(--soft); font-size: .86rem; font-weight: 500; gap: 6px; margin: 9px 0 17px; flex-wrap: wrap; }
 .meta svg { width: 16px; height: 16px; }
 .meta span { display: inline-flex; align-items: center; gap: 6px; }
+.meta .expanded { flex-basis: 100%; }
 .meta { column-gap: 15px; }
 .card .owners { pointer-events: none; }
 .owners { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); min-height: 39px; color: var(--soft); font-size: .83rem; font-weight: 550; }
@@ -218,6 +219,7 @@ dialog::backdrop { background: #05060aa3; backdrop-filter: blur(4px); }
 .links:last-child { margin-top: 22px; }
 .related { width: 100%; justify-content: flex-start; margin-top: 6px; text-align: left; padding: 6px; white-space: normal; overflow-wrap: anywhere; }
 .related .art { width: 54px; height: 54px; flex: none; }
+.related small { display: block; color: var(--soft); font-weight: 500; margin-top: 2px; }
 .related > svg { margin-left: auto; }
 .editor { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .editor label, legend { font-size: .88rem; font-weight: 650; }
@@ -383,7 +385,8 @@ fieldset { margin: 0; border: none; padding: 0; min-width: 0; }
   .view { margin-left: 6px; }
   .view button { padding: 4px; }
   .meta { font-size: .75rem; row-gap: 2px; }
-  .grid:not(.list) .meta { flex-direction: column; align-items: flex-start; }
+  .grid:not(.list) .meta { flex-flow: column nowrap; align-items: flex-start; }
+  .grid:not(.list) .expanded { flex-basis: auto; }
 }
 @media (max-width: 370px) {
   nav { gap: 9px; }

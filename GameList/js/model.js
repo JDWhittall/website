@@ -20,15 +20,33 @@ export function safeUrl(value, image = false) {
   }
 }
 
-export function matches(game, filters, profiles, parent) {
+function supports(bounds, count) {
+  return bounds && count >= bounds.min && count <= bounds.max;
+}
+
+// Keep a real expansion's range. Combining the extremes of different boxes
+// could advertise a player count that no single expansion supports.
+export function expandedPlayers(game, expansions, filters = {}) {
+  const base = range(game.players);
+  const { players, owner, time } = filters;
+  let best = null;
+  for (const expansion of expansions) {
+    if (owner && !expansion.ownerIds.includes(owner)) continue;
+    if (time && !(range(expansion.playtime)?.max <= Number(time))) continue;
+    const bounds = range(expansion.players);
+    if (!bounds || (players && !supports(bounds, players))) continue;
+    if (base && bounds.max <= base.max && (!players || supports(base, players))) continue;
+    if (!best || bounds.max > best.max || (bounds.max === best.max && bounds.min < best.min)) best = bounds;
+  }
+  return best;
+}
+
+export function matches(game, filters, profiles, parent, expanded = null) {
   const { search, owner, players, time, genre } = filters;
   if (owner && !game.ownerIds.includes(owner)) return false;
   if (genre && !genres(game).includes(genre)) return false;
   if (time && !(range(game.playtime)?.max <= Number(time))) return false;
-  if (players) {
-    const bounds = range(game.players);
-    if (!bounds || players < bounds.min || players > bounds.max) return false;
-  }
+  if (players && !supports(range(game.players), players) && !supports(expanded, players)) return false;
   const text = [game.name, game.description, game.genre, game.notes, parent?.name,
     ...profiles.filter(p => game.ownerIds.includes(p.id)).map(p => p.name)].join(" ");
   return key(text).includes(key(search));

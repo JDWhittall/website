@@ -16,7 +16,15 @@ Changes in this mode stay in that browser on that origin. Clearing site data rem
 
 Enter a game or expansion name and choose **Find cover**. Compare the artwork, select your edition and choose **Use cover**. You can change the search without changing the name in your draft. If a title is missing or ambiguous, paste its BoardGameGeek game link or enter an ID such as `bgg:13`. You can also paste a direct HTTPS image URL into the editor.
 
-Title searches send the search text to [Wikidata](https://www.wikidata.org/wiki/Property:P2339) to find BoardGameGeek IDs. A game link or ID skips this step. [BoardGamePrices](https://boardgameprices.co.uk/api/plugin) supplies artwork and edition details for those IDs. The browser caches these results for an hour. The library saves the chosen image URL in the existing `imageUrl` field, so the artwork depends on the external host remaining available.
+The picker checks a small list of known titles in [covers.js](js/covers.js), including Coup: Reformation. Other title searches send the search text to [Wikidata](https://www.wikidata.org/wiki/Property:P2339) to find BoardGameGeek IDs. A game link or ID skips this step. [BoardGamePrices](https://boardgameprices.co.uk/api/plugin) supplies artwork and edition details for those IDs. You can also paste a BoardGamePrices product link to retrieve that particular edition, even if it has no BoardGameGeek ID.
+
+The browser caches catalogue results for an hour. The library saves the chosen image URL in the existing `imageUrl` field, so the artwork depends on the external host remaining available.
+
+## Player counts
+
+Enter the full playable range for each expansion, such as `3–6` for the CATAN extension. The base game card keeps its original count and shows the range of the expansion supporting the most players if that increases the maximum. Open the game to see each expansion’s recorded count.
+
+The player filter also includes a base game when a linked expansion supports the selected group size. The card then shows a qualifying range, accounting for the current owner and playtime filters. Ranges from separate expansions are never combined.
 
 ## Connect Firebase
 

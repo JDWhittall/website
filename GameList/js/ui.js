@@ -72,16 +72,24 @@ export function cover(game, index) {
   } else fallback();
   return art;
 }
-export function meta(game) {
+const format = value => value.replace(/\s*[-–—]\s*/, "–");
+export const playerLabel = value => format(value) + (value === "1" ? " player" : " players");
+
+export function meta(game, expanded) {
   const row = el("div", "meta");
-  const format = value => value.replace(/\s*[-–—]\s*/, "–");
   function add(symbol, value) {
     const group = el("span", "", value);
     group.prepend(icon(symbol));
     row.append(group);
+    return group;
   }
-  if (game.players) add("people", format(game.players) + (game.players === "1" ? " player" : " players"));
+  if (game.players) add("people", playerLabel(game.players));
   if (game.playtime) add("clock", format(game.playtime) + " min");
+  if (expanded) {
+    const { min, max } = expanded;
+    const players = min === max ? min : min + "–" + max;
+    add("layers", players + " with expansion").className = "expanded";
+  }
   return row;
 }
 
