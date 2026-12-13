@@ -1,152 +1,87 @@
-<html>
-    <head>
-        <link rel="stylesheet" href="style.css">
-        <title>Among Us Web App</title>
-    </head>
-    <body>
-        <center>
-        <h1>Task List</h1>
-
-        <div class="taskpanel">
-            <table class="tasktable">
-                <tr>
-                    <td class="">
-                        Inspect Sample
-                        <center><div class="label admin"></div></center>
-                    </td>
-                    <td class="">
-                        Process Data
-                        <center><div class="label admin"></div></center>
-                    </td>
-                    <td class="">
-                        Upload Data
-                        <center><div class="label admin"></div></center>
-                    </td>
-                    <td class="">
-                        Garbage Disposal
-                        <center><div class="label cafeteria"></div></center>
-                    </td>
-                    <td class="">
-                        Open Waterways
-                        <center><div class="label cafeteria"></div></center>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="">
-                        Calibrate Distributor
-                        <center><div class="label electrical"></div></center>
-                    </td><td class="">
-                        Divert Power
-                        <center><div class="label electrical"></div></center>
-                    </td><td class="">
-                        Fix the Electrial Wiring
-                        <center><div class="label electrical"></div></center>
-                    </td><td class="">
-                        Reset Breakers
-                        <center><div class="label electrical"></div></center>
-                    </td><td class="">
-                        Assemble Artifacts
-                        <center><div class="label laboratory"></div></center>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="">
-                        Align Engine Output
-                        <center><div class="label lowerengine"></div></center>
-                    </td><td class="">
-                        Clean the O2 Filter
-                        <center><div class="label lowerengine"></div></center>
-                    </td><td class="">
-                        Start Fans
-                        <center><div class="label lowerengine"></div></center>
-                    </td><td class="">
-                        Start the Reactor
-                        <center><div class="label lowerengine"></div></center>
-                    </td>
-                    <td class="">
-                        Run Diagnostics
-                        <center><div class="label laboratory"></div></center>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="">
-                        Decontaminate
-                        <center><div class="label medbay"></div></center>
-                    </td>
-                    <td class="">
-                        Medbay Scan
-                        <center><div class="label medbay"></div></center>
-                    </td>
-                    <td class="">
-                        Sweep Up the Leaves
-                        <center><div class="label medbay"></div></center>
-                    </td>
-                    <td class="">
-                        Align Telescope
-                        <center><div class="label navigation"></div></center>
-                    </td>
-                    <td class="">
-                        Chart the Course
-                        <center><div class="label navigation"></div></center>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="">
-                        Sort Records
-                        <center><div class="label storage"></div></center>
-                    </td>
-                    <td class="">
-                        Sort Samples
-                        <center><div class="label storage"></div></center>
-                    </td>
-                    <td class="">
-                        Store Artefacts
-                        <center><div class="label storage"></div></center>
-                    </td>
-                    <td class="">
-                        Unlock Manifolds
-                        <center><div class="label storage"></div></center>
-                    </td>
-                    <td class="">
-                        Insert Keys
-                        <center><div class="label navigation"></div></center>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="">
-                        Fuel the Engines
-                        <center><div class="label upperengine"></div></center>
-                    </td>
-                    <td class="">
-                        Rewire Plugs
-                        <center><div class="label upperengine"></div></center>
-                    </td>
-                    <td class="">
-                        Clear Asteroids
-                        <center><div class="label weapons"></div></center>
-                    </td>
-                    <td class="">
-                        Fight the Aliens
-                        <center><div class="label weapons"></div></center>
-                    </td>
-                    <td class="">
-                        Prime the Shields
-                        <center><div class="label weapons"></div></center>
-                    </td>
-                </tr>
-            </table>
-        
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090f1b">
+    <title>Task Board · Among Us</title>
+    <link rel="icon" href="planet.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <script defer src="board.js"></script>
+</head>
+<body>
+    <header>
+        <h1><img src="planet.svg" alt="">Task Board</h1>
+        <div class="progress">
+            <div class="totals">
+                <span id="progress-label">Tasks complete</span>
+                <output id="count" aria-label="Tasks complete"></output>
+            </div>
+            <div id="track" aria-hidden="true"></div>
         </div>
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                const cells = document.querySelectorAll('.tasktable td');
-                cells.forEach(cell => {
-                    cell.addEventListener('click', () => {
-                        cell.classList.toggle('highlight');
-                    });
-                });
-            });
-        </script>
-        </center>
-    </body>
+        <div class="controls">
+            <button id="undo" disabled title="Undo last change (Ctrl + Z)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10a7 7 0 0 1 7 7v1"/></svg>
+                Undo
+            </button>
+            <button id="reset" disabled aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .8 7"/></svg>
+                New round
+            </button>
+            <button id="fullscreen" aria-label="Full screen" title="Full screen" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+                    <path class="shrink" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+    <main aria-label="Tasks">
+        <button data-room="Admin">Inspect Sample</button>
+        <button data-room="Admin">Process Data</button>
+        <button data-room="Admin">Upload Data</button>
+        <button data-room="Cafeteria">Garbage Disposal</button>
+        <button data-room="Cafeteria">Open Waterways</button>
+
+        <button data-room="Electrical">Calibrate Distributor</button>
+        <button data-room="Electrical">Divert Power</button>
+        <button data-room="Electrical">Fix the Electrical Wiring</button>
+        <button data-room="Electrical">Reset Breakers</button>
+        <button data-room="Laboratory">Assemble Artifacts</button>
+
+        <button data-room="Lower Engine">Align Engine Output</button>
+        <button data-room="Lower Engine">Clean the O2 Filter</button>
+        <button data-room="Lower Engine">Start Fans</button>
+        <button data-room="Lower Engine">Start the Reactor</button>
+        <button data-room="Laboratory">Run Diagnostics</button>
+
+        <button data-room="Medbay">Decontaminate</button>
+        <button data-room="Medbay">Medbay Scan</button>
+        <button data-room="Medbay">Sweep Up the Leaves</button>
+        <button data-room="Navigation">Align Telescope</button>
+        <button data-room="Navigation">Chart the Course</button>
+
+        <button data-room="Storage">Sort Records</button>
+        <button data-room="Storage">Sort Samples</button>
+        <button data-room="Storage">Store Artefacts</button>
+        <button data-room="Storage">Unlock Manifolds</button>
+        <button data-room="Navigation">Insert Keys</button>
+
+        <button data-room="Upper Engine">Fuel the Engines</button>
+        <button data-room="Upper Engine">Rewire Plugs</button>
+        <button data-room="Weapons">Clear Asteroids</button>
+        <button data-room="Weapons">Fight the Aliens</button>
+        <button data-room="Weapons">Prime the Shields</button>
+    </main>
+    <dialog aria-labelledby="reset-title" aria-describedby="reset-text">
+        <form method="dialog">
+            <h2 id="reset-title">Start a new round?</h2>
+            <p id="reset-text">This will clear all the ticks on the board.</p>
+            <div class="controls">
+                <button value="cancel" autofocus>Cancel</button>
+                <button value="reset">Start new round</button>
+            </div>
+        </form>
+    </dialog>
+</body>
 </html>
