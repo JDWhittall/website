@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Lab · Josh Whittall</title>
+    <meta name="description" content="A directory of Josh Whittall’s game companions, tools and web experiments.">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header>
+        <nav aria-label="Site">
+            <a href="/NewTab/"><span aria-hidden="true">←</span> NewTab</a>
+            <a href="/">Portfolio</a>
+        </nav>
+        <h1>The <span>Lab</span></h1>
+        <p>Game companions, tools and other things I’ve built.</p>
+    </header>
+    <main>
+        <div class="toolbar" hidden>
+            <div role="group" aria-label="Filter projects">
+                <button value="all" aria-pressed="true">All</button>
+                <button value="gaming" aria-pressed="false">Gaming</button>
+                <button value="tools" aria-pressed="false">Tools</button>
+                <button value="experiments" aria-pressed="false">Experiments</button>
+            </div>
+            <output></output>
+        </div>
+        <!-- Copy a list item to add a project. Its category sets the filter and icon colour. -->
+        <ul aria-label="Projects">
+            <li data-category="gaming">
+                <a href="/NightreignBosses/">
+                    <svg aria-hidden="true"><use href="./icons.svg#moon"/></svg>
+                    <span><strong>Nightreign Tracker</strong>Track our party’s boss wins and roll for Nightfarers.</span>
+                </a>
+            </li>
+            <li data-category="gaming">
+                <a href="/GameList/">
+                    <svg aria-hidden="true"><use href="./icons.svg#dice"/></svg>
+                    <span><strong>GameList</strong>See which board games and expansions we each own.</span>
+                </a>
+            </li>
+            <li data-category="gaming">
+                <a href="/riskofrainitems/">
+                    <svg aria-hidden="true"><use href="./icons.svg#box"/></svg>
+                    <span><strong>Risk of Rain 2 Items</strong>Look up item effects, equipment and rarities.</span>
+                </a>
+            </li>
+            <li data-category="gaming">
+                <a href="/WoWDungeonViewer/">
+                    <svg aria-hidden="true"><use href="./icons.svg#castle"/></svg>
+                    <span><strong>WoW Dungeon Viewer</strong>Fly through Shadowfang Keep and play with the lighting.</span>
+                </a>
+            </li>
+            <li data-category="gaming">
+                <a href="/inkling/">
+                    <svg aria-hidden="true"><use href="./icons.svg#pencil"/></svg>
+                    <span><strong>Inkling Score Sheet</strong>Keep score on your phone during a game of Inkling.</span>
+                </a>
+            </li>
+            <li data-category="tools">
+                <a href="/GameInteractionEditor/">
+                    <svg aria-hidden="true"><use href="./icons.svg#chat"/></svg>
+                    <span><strong>Game Interaction Editor</strong>Map out rooms, dialogue and player choices.</span>
+                </a>
+            </li>
+            <li data-category="tools">
+                <a href="/pc-builder/">
+                    <svg aria-hidden="true"><use href="./icons.svg#monitor"/></svg>
+                    <span><strong>PC Builder</strong>Pick parts for a PC and keep track of the total cost.</span>
+                </a>
+            </li>
+            <li data-category="gaming">
+                <a href="/AmongUsWebApp/">
+                    <svg aria-hidden="true"><use href="./icons.svg#tasks"/></svg>
+                    <span><strong>Among Us Tasks</strong>Tick off tasks on a checklist colour-coded by room.</span>
+                </a>
+            </li>
+            <li data-category="experiments">
+                <a href="/3dwebpage/">
+                    <svg aria-hidden="true"><use href="./icons.svg#planet"/></svg>
+                    <span><strong>3D Planet</strong>A rotating planet with a separate layer of clouds.</span>
+                </a>
+            </li>
+            <li data-category="experiments">
+                <a href="/worldofwarcraftrecreation/">
+                    <svg aria-hidden="true"><use href="./icons.svg#globe"/></svg>
+                    <span><strong>WoW Recreation</strong>My experiments recreating MMO mechanics.</span>
+                </a>
+            </li>
+            <li data-category="experiments">
+                <a href="/youtubevideos/">
+                    <svg aria-hidden="true"><use href="./icons.svg#video"/></svg>
+                    <span><strong>YouTube Gallery</strong>An early test of browsing videos from a playlist.</span>
+                </a>
+            </li>
+            <li data-category="tools">
+                <a href="/NewTab/">
+                    <svg aria-hidden="true"><use href="./icons.svg#window"/></svg>
+                    <span><strong>NewTab</strong>Set up a start page with your own shortcuts and searches.</span>
+                </a>
+            </li>
+        </ul>
+    </main>
+    <script>
+        const toolbar = document.querySelector(".toolbar");
+        const filters = toolbar.querySelectorAll("button");
+        const projects = document.querySelectorAll("[data-category]");
+
+        function filterBy(category) {
+            let count = 0;
+            for (const project of projects) {
+                project.hidden = category !== "all" && project.dataset.category !== category;
+                if (!project.hidden) count++;
+            }
+            for (const button of filters) {
+                button.setAttribute("aria-pressed", button.value === category);
+            }
+            toolbar.querySelector("output").textContent = count + (count === 1 ? " project" : " projects");
+        }
+
+        for (const button of filters) button.onclick = () => filterBy(button.value);
+        filterBy("all");
+        toolbar.hidden = false;
+    </script>
+</body>
+</html>

@@ -72,6 +72,16 @@ td{
 	width:13%;
 	padding: 1%;
 }
+.footer a {
+	display: block;
+	color: white;
+	text-align: center;
+	text-decoration: none;
+	font-size: clamp(12px, 1vw, 16px);
+}
+.footer a:hover, .footer a:focus-visible {
+	text-decoration: underline;
+}
 .sidebutton{
 	display: inline-block;
 	color:white;
