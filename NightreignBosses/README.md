@@ -2,7 +2,7 @@
 
 Open `index.html` to preview the tracker. For GitHub Pages, publish this folder alongside the existing site and open `/NightreignBosses/`. A VPS can serve the same files over HTTPS. No build or server code is needed. The page loads its font and artwork locally.
 
-The site needs `index.html`, `style.css`, `tracker.js`, `sharing.js`, `app.js` and `assets/`. Keep the workbook off the web server.
+The site needs `index.html`, `style.css`, `expeditions.css`, `tracker.js`, `expeditions.js`, `sharing.js`, `app.js`, `journal.js` and `assets/`. Keep the workbook off the web server.
 
 ## Shared progress
 
@@ -16,10 +16,31 @@ Open [the tracker](https://jdwhittall.com/NightreignBosses/) to join the same Fi
 
 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) serves the static files. [Firebase Realtime Database](https://firebase.google.com/docs/database/rest/retrieve-data#streaming-from-the-rest-api) stores progress and streams changes to open browsers. The existing database rules require each save to increment the revision, so the browser can retry edits made at the same time.
 
+## Tracking an expedition
+
+1. Choose **Normal**, **Everdark** or **Deep of Night**. The Nightfarer shuffle is shared across all three views.
+2. After a run, one person clicks **Log expedition**. Check the prefilled players and Nightfarers, choose the boss and result, and save once for the group. For Deep of Night, select the actual expedition depth. Enter each player’s new in-game rating if available. Leaving it blank keeps the previous rating. For a defeat with a concealed boss, choose **Unknown boss**.
+3. In **History**, filter by player or mode. The pencil edits a saved entry. The cross asks for confirmation before removing it for everyone. Edits recalculate later progress in the original order.
+4. Open **Stats** to compare win rates, streaks, Nightfarer usage, exact duos and trios, and the toughest bosses by win rate. A run counts once for the team and once for each participating Nightfarer pick. The rating chart shows entries in save order. Drag the slider to inspect any recorded value.
+
+**Normal** keeps the existing shared clears. All three grids allow manual changes. A manual change affects only that cell, leaves the run history intact and never counts as an expedition.
+
+**Everdark** tracks [the eight Sovereigns](https://eldenring.wiki.gg/wiki/Nightreign%3AEverdark_Sovereign). Red edges highlight undefeated bosses. Use **Set rotation** to mark up to three available in the game. These shared diamonds expire on Thursday at 01:00 UTC. The tracker has no automatic weekly feed.
+
+**Deep of Night** shows personal depth, progress to the next depth, best recorded depth and logged wins. Choose a player card to switch the matrix and use **Update rating** to enter a starting rating. The [rating thresholds](https://eldenring.wiki.gg/wiki/Nightreign%3ADeep_of_Night) for depths I–V are 0, 1,000, 2,000, 4,000 and 6,000. A gold tick shows a clear. A purple tick shows an Everdark victory, available for eligible bosses from depth II. Tap repeatedly to cycle through the available states.
+
+Logging an Everdark win in Deep of Night credits both grids and counts as one Deep of Night run. A later standard victory keeps the purple tick. The spoiler setting hides the extra boss and its expeditions from lists and win statistics. Personal ratings still reflect the scores you entered.
+
+## Storage and testing
+
+The original Firebase record remains the starting point. Its `clears` field stores the original Normal grid. Optional `events` store run results, rating updates and manual ticks. An optional `rotation` stores this week's picks. Refresh old browser tabs after deploying the new files. Keep the existing Firebase rule for revisions and set the tracker length limit to 262144. The app stops adding entries near the limit and never silently prunes history. Back up the whole record before removing history.
+
+Run `node --test _tests/expeditions.test.cjs` with Node 22 or later. These tests operate in memory. Opening the real tracker even from a local file connects to the shared database.
+
 <details>
 <summary>Hidden row reference (spoilers)</summary>
 
-The extra row starts unchecked. Its weakness column lists two elemental options from the [boss guide](https://www.shacknews.com/article/147834/what-is-dreglord-straghess-weakness-in-elden-ring-nightreign).
+The extra row’s weakness column lists two elemental options from the [boss guide](https://www.shacknews.com/article/147834/what-is-dreglord-straghess-weakness-in-elden-ring-nightreign).
 </details>
 
 ## Artwork
@@ -28,6 +49,10 @@ Cinzel is bundled under the [SIL Open Font License](assets/OFL.txt). The illustr
 
 <details>
 <summary>Image generation prompts</summary>
+
+**assets/everdark.webp**
+
+Wide 2:1 contact sheet of EIGHT separate square dark fantasy Everdark Sovereign boss portraits, exact 4-column 2-row equal grid without gaps or borders. A sprite atlas for an Elden Ring Nightreign tracking website. No text, no labels, no letters, no interface. Intense, polished, atmospheric fantasy oil paintings, tightly cropped and centered faces for readability at 40px, very dark inky black backgrounds with violent violet and crimson storm energy, luminous rim lighting. TOP ROW from left to right (1) furious snarling black dire wolf with purple flame mane and red eyes, (2) monstrous jagged-toothed crocodilian beast with huge jaw crackling with blood red lightning, (3) dark spectral moth scorpion hybrid insect with luminous white wings in violet miasma, (4) transcendent enormous purple incandescent celestial jellyfish with flowing tendrils. BOTTOM ROW from left to right (5) ivory ram-skull masked demon with spiraling horns, glowing eyes and orange madness fire on deep crimson, (6) black horned armored centaur knight helmet with a white mane and purple lightning, (7) a feral spiny ivory ice dragon head roaring on icy mauve sky, (8) a red-winged angelic valkyrie with silver full-face winged helmet on crimson mist. Precise squares at quarters horizontally and halves vertically.
 
 **assets/limveld.webp**
 

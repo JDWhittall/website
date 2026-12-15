@@ -27,7 +27,7 @@ function validState(s) {
     && validList(s.picks, players.length, n => Number.isInteger(n) && n >= OUT && n < nightfarers.length)
     && validList(s.locks, players.length, (lock, i) => typeof lock === "boolean" && (!lock || s.picks[i] >= 0))
     && typeof s.unique === "boolean" && (!s.unique || distinct(s.picks))
-    && Number.isSafeInteger(s.roll) && s.roll >= 0;
+    && Number.isSafeInteger(s.roll) && s.roll >= 0 && validJournal(s);
 }
 
 function distinct(picks) {
@@ -52,15 +52,17 @@ function rollParty(s) {
 }
 
 // Replay an intended edit against the newest revision if another player just saved.
-function edit(state, { type, player, boss, value }) {
+function edit(state, action) {
+  const { type, player, value } = action;
   const s = structuredClone(state);
   switch (type) {
-    case "clear": {
-      const row = [...s.clears[boss]];
-      row[player] = value ? "1" : "0";
-      s.clears[boss] = row.join("");
+    case "journal":
+      updateJournal(s, action);
       break;
-    }
+    case "rotation":
+      s.rotation = value;
+      if (!validJournal(s)) throw Error("Select up to three Everdark Sovereigns.");
+      break;
     case "playing":
       if (!value) {
         s.picks[player] = OUT;

@@ -2,6 +2,12 @@
 
 const $ = selector => document.querySelector(selector);
 const paths = {
+  plus: '<path d="M12 4v16M4 12h16"/>',
+  chart: '<path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/>',
+  history: '<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8m7-11v5l4 2"/>',
+  eclipse: '<path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/><path d="m17 2 1.4 4.5L23 8l-4.6 1.5L17 14l-1.4-4.5L11 8l4.6-1.5Z"/>',
+  depth: '<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+  edit: '<path d="m15 5 4 4M4 16 17 3l4 4-13 13-5 1z"/>',
   swords: '<path d="m3 3 4 1 12 13-2 2L4 7zM14 19l5-5m-1 4 4 4m-19 0 4-4m-3-4 6 6m-4-3 4-4m4-4 4-5 4-1-1 4-5 5"/>',
   dice: '<path d="m12 1 10 6v10l-10 6-10-6V7zM2 7l10 5 10-5M12 12v11"/><path stroke-width="2.4" d="M12 6.5h.01M6 12h.01M9 16.5h.01M16 16h.01M19 11.5h.01"/>',
   group: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1m0-15a3.5 3.5 0 0 1 0 6.5m2 3q4 1 4 5"/>',
@@ -30,9 +36,7 @@ function icon(name) {
 document.querySelectorAll("[data-icon]").forEach(el => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
 document.querySelectorAll(".close").forEach(el => el.onclick = () => el.closest("dialog").close());
 $("#help").onclick = () => $("#instructions").showModal();
-document.querySelectorAll("nav button").forEach(button => {
-  button.onclick = () => document.getElementById(button.dataset.target).scrollIntoView();
-});
+$("#jump").onclick = () => $("#shuffle").scrollIntoView();
 
 let state;
 let revealed = false;
@@ -52,82 +56,172 @@ function status(text, live = false) {
 }
 
 async function change(action) {
-  if (!connected || busy) return;
+  if (!connected || busy) throw Error("Wait for live sync before saving.");
   busy = true;
   $("main").inert = true;
   try {
     await saveShared(action);
+    return true;
   } catch (e) {
-    toast(e.message);
+    if ($("#editor").open) $("#editor .problem").textContent = e.message;
+    else toast(e.message);
     display(state);
+    return false;
   } finally {
     busy = false;
     $("main").inert = !connected;
   }
 }
 
+let mode = "normal";
+let selected = 0;
+let progress;
+const modeLabels = { normal: "Normal", everdark: "Everdark", deep: "Deep of Night" };
+const visibleBoss = i => i !== lastBoss || revealed;
+const percent = (n, total) => total ? Math.round(n / total * 100) + "%" : "—";
+const number = n => n.toLocaleString("en-GB");
+const depthName = rating => depthNames[depthOf(rating) - 1];
+const visibleRuns = () => progress.runs.filter(run => visibleBoss(run.boss));
+const rotation = () => state.rotation?.week === rotationWeek() ? state.rotation.bosses : [];
+
+function portrait(i, ed) {
+  if (i === lastBoss) return '<span class="portrait"><img src="assets/sigil.svg" alt=""></span>';
+  const columns = ed ? 4 : 3;
+  const x = i % columns * 100 / (columns - 1);
+  const y = Math.floor(i / columns) * (ed ? 100 : 50);
+  return `<span class="portrait ${ed ? "sovereign" : ""}" style="background-position:${x}% ${y}%"></span>`;
+}
+
+function renderRatings() {
+  const wins = players.map(() => 0);
+  for (const run of visibleRuns()) {
+    if (run.depth && run.win) run.team.forEach(m => wins[m.player]++);
+  }
+  $("#ratings").innerHTML = progress.ratings.map(({ current, peak }, i) => {
+    const rank = depthOf(current);
+    const next = thresholds[rank], start = thresholds[rank - 1];
+    const fill = next ? 100 * (current - start) / (next - start) : 100;
+    return `<button data-id="${i}" aria-pressed="${selected === i}" title="View ${players[i]}’s depth clears">
+      <span><strong>${players[i]}</strong><b>Depth ${depthName(current)}</b></span>
+      <span class="rating-number">${number(current)} <span>${next ? "/ " + number(next) : " · Max depth"}</span></span>
+      <span class="meter"><span style="width:${fill}%"></span></span>
+      <span>Best ${depthName(peak)} <span>${wins[i]} win${wins[i] === 1 ? "" : "s"}</span></span>
+    </button>`;
+  }).join("");
+}
+
 function makeTable() {
-  const shown = revealed ? bosses : bosses.slice(0, -1);
+  const ed = mode === "everdark", deep = mode === "deep";
+  const columns = deep ? depthNames : players;
+  const shown = bosses.slice(0, ed ? everdarkCount : revealed ? bosses.length : lastBoss);
+  document.body.dataset.mode = mode;
+  document.querySelectorAll(".modes button").forEach(button =>
+    button.setAttribute("aria-pressed", button.dataset.mode === mode));
+  $("#mode-title").innerHTML = ed ? icon("eclipse") + "Everdark Sovereigns"
+    : deep ? icon("depth") + players[selected] + "’s Depths" : icon("swords") + "Boss Progress";
+  $("#ratings").hidden = $("#depth-guide").hidden = !deep;
+  $("#weekly").hidden = !ed;
+  $("#spoilers").hidden = ed;
   $("#spoilers").innerHTML = icon(revealed ? "eye" : "eyeOff") + (revealed ? "Spoilers on" : "Spoilers off");
   $("#spoilers").setAttribute("aria-pressed", revealed);
   $("#spoilers").title = revealed ? "Hide spoilers" : "Reveal hidden bosses for this visit";
   $("#headers").innerHTML = '<th>Nightlord</th><th>Weakness</th>' +
-    players.map(name => `<th scope="col"><span>${name}</span></th>`).join("") + '<th>Total</th>';
+    columns.map(name => `<th scope="col"><span>${name}</span></th>`).join("") + '<th>Total</th>';
   $("#bosses").innerHTML = shown.map(([name, weakness, dlc], i) => {
     const element = weakness.split(" ")[0];
-    const image = i === 9 ? '<img src="assets/sigil.svg" alt="">' : "";
+    const weak = `<span class="weak ${element}">${icon(element)}${weakness}</span>`;
     return `<tr>
       <th scope="row"><div class="boss">
-        <span class="portrait" style="background-position:${i % 3 * 50}% ${Math.floor(i / 3) * 50}%">${image}</span>
+        ${portrait(i, ed)}
         <span>${name}${dlc ? '<small>DLC</small>' : ""}
-          <span class="compact"><span class="weak ${element}">${icon(element)}${weakness}</span><span class="score"></span></span>
+          <span class="compact">${weak}<span class="score"></span></span>
         </span>
       </div></th>
-      <td><span class="weak ${element}">${icon(element)}${weakness}</span></td>
-      ${players.map((player, j) => `<td><button class="clear" data-player="${j}" data-boss="${i}"
-        aria-label="${player} cleared ${name}"><span>${icon("check")}</span></button></td>`).join("")}
+      <td>${weak}</td>
+      ${columns.map((label, j) => `<td><button class="clear" data-col="${j}" data-boss="${i}"
+        aria-label="${deep ? players[selected] + " at depth " + label : label} cleared ${ed ? "Everdark " : ""}${name}"><span>${icon("check")}</span></button></td>`).join("")}
       <td></td></tr>`;
   }).join("");
-  $("#totals").innerHTML = '<th scope="row">Total clears</th><td></td>' + "<td></td>".repeat(players.length + 1);
+  $("#totals").innerHTML = '<th scope="row">Total clears</th><td></td>' + "<td></td>".repeat(columns.length + 1);
+  updateTable();
 }
 
 function count(done, total) {
   return `<span class="count ${done === total ? "complete" : ""}"><b>${done}</b><span>/</span>${total}</span>`;
 }
 
+function cell(i, j) {
+  return mode === "deep" ? progress.deep[selected][i][j] : progress[mode][i][j];
+}
+
 function updateTable() {
   const rows = Array.from($("#bosses").rows);
-  const scores = players.map(() => 0);
+  const scores = (mode === "deep" ? depthNames : players).map(() => 0);
+  const active = rotation();
+  if (mode === "deep") renderRatings();
+  if (mode === "everdark") {
+    $("#week-info").textContent = active.length ? "◆ In rotation this week" : "Weekly rotation not set";
+    $("#week-info").title = active.map(i => bosses[i][0]).join(", ");
+  }
   let all = 0;
   rows.forEach((row, i) => {
     let done = 0;
     row.querySelectorAll(".clear").forEach((button, j) => {
-      const checked = state.clears[i][j] === "1";
-      button.setAttribute("aria-pressed", checked);
-      if (checked) { done++; scores[j]++; }
+      const value = cell(i, j);
+      button.setAttribute("aria-pressed", Boolean(value));
+      const purple = value === 2 || (mode === "everdark" && value);
+      button.classList.toggle("purple", Boolean(purple));
+      const detail = value ? purple ? "Everdark clear" : "Cleared" : "Not cleared";
+      button.title = detail;
+      button.setAttribute("aria-description", detail);
+      if (value) { done++; scores[j]++; }
     });
+    row.classList.toggle("unbeaten", mode === "everdark" && !done);
+    row.classList.toggle("available", mode === "everdark" && active.includes(i));
+    row.lastElementChild.innerHTML = count(done, scores.length);
+    row.querySelector(".score").textContent = done + "/" + scores.length;
     all += done;
-    row.lastElementChild.innerHTML = count(done, players.length);
-    row.querySelector(".score").textContent = done + "/" + players.length;
   });
-  const total = rows.length * players.length;
-  scores.forEach((n, i) => $("#totals").cells[i + 2].innerHTML = count(n, rows.length));
-  $("#totals").lastElementChild.textContent = Math.round(all / total * 100) + "%";
+  const total = rows.length * scores.length;
+  scores.forEach((n, i) => {
+    $("#totals").cells[i + 2].innerHTML = count(n, rows.length) + `<span class="ratio">${percent(n, rows.length)}</span>`;
+  });
+  $("#totals").lastElementChild.textContent = percent(all, total);
   $("#overall").innerHTML = count(all, total);
+  $("#fill").hidden = all === 0;
   $("#fill").style.width = all / total * 100 + "%";
 }
 
 $("#bosses").onclick = event => {
   const button = event.target.closest(".clear");
   if (!button) return;
-  const { player, boss } = button.dataset;
-  change({ type: "clear", player: +player, boss: +boss, value: button.getAttribute("aria-pressed") !== "true" });
+  const col = Number(button.dataset.col), boss = Number(button.dataset.boss);
+  const depth = mode === "deep" ? col + 1 : 0;
+  const player = depth ? selected : col;
+  const value = (cell(boss, col) + 1) % (depth && eligible(boss, depth) ? 3 : 2);
+  const ed = mode === "everdark" || value === 2;
+  change({ type: "journal", entry: { kind: "mark", id: Date.now(), boss, depth, ed, player, value } });
 };
 $("#spoilers").onclick = () => {
   revealed = !revealed;
   makeTable();
-  updateTable();
 };
+$(".modes").onclick = event => {
+  const tab = event.target.closest("button");
+  if (!tab) return;
+  mode = tab.dataset.mode;
+  makeTable();
+};
+$("#ratings").onclick = event => {
+  const card = event.target.closest("button");
+  if (!card) return;
+  selected = Number(card.dataset.id);
+  makeTable();
+  $("#ratings").children[selected].focus({ preventScroll: true });
+};
+setInterval(() => {
+  if (state && mode === "everdark") updateTable();
+}, 60000);
 
 const roster = players.map((name, player) => {
   const row = document.createElement("div");
@@ -191,7 +285,10 @@ function updateShuffle(rolled) {
 function display(next) {
   const rolled = state && next.roll > state.roll;
   state = next;
-  updateTable();
+  progress = progressFor(state);
+  if (!$("#bosses").rows.length) makeTable();
+  else updateTable();
+  if ($("#book").open) renderBook();
   updateShuffle(rolled);
   if (rolled && $("#roster").getBoundingClientRect().bottom > innerHeight) {
     toast($("#last-roll").textContent);
@@ -223,7 +320,6 @@ $("#copy-link").onclick = async () => {
   }
 };
 
-makeTable();
 const saveShared = liveTracker(next => {
   display(next);
   $("#loading").hidden = true;

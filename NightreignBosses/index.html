@@ -7,10 +7,13 @@
   <meta name="referrer" content="no-referrer">
   <title>Nightreign · Expedition Tracker</title>
   <link rel="icon" href="assets/sigil.svg">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="tracker.js?v=2"></script>
-  <script defer src="sharing.js?v=2"></script>
-  <script defer src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="expeditions.css?v=3">
+  <script defer src="tracker.js?v=3"></script>
+  <script defer src="expeditions.js?v=3"></script>
+  <script defer src="sharing.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
+  <script defer src="journal.js?v=3"></script>
 </head>
 <body>
   <header class="hero wrap">
@@ -26,18 +29,36 @@
   </header>
   <p id="loading" class="wrap" role="status">Loading shared progress…</p>
   <main class="wrap" hidden inert>
-    <nav aria-label="Tracker views">
-      <button class="outline" data-target="progress" data-icon="swords">Boss progress</button>
-      <button class="outline" data-target="shuffle" data-icon="dice">Shuffle</button>
-    </nav>
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="Expedition mode">
+        <button data-mode="normal" data-icon="swords" aria-pressed="true">Normal</button>
+        <button data-mode="everdark" data-icon="eclipse" aria-pressed="false">Everdark</button>
+        <button data-mode="deep" data-icon="depth" aria-pressed="false">Deep of Night</button>
+      </div>
+      <div class="shortcuts">
+        <button id="jump" data-icon="dice">Shuffle</button>
+        <button id="history" data-icon="history">History</button>
+        <button id="stats" data-icon="chart">Stats</button>
+        <button id="log" data-icon="plus" class="primary">Log expedition</button>
+      </div>
+    </div>
+    <section id="ratings" aria-label="Select a player to see their depth clears" hidden></section>
     <section id="progress" class="panel">
       <div class="heading">
-        <h2 data-icon="swords">Boss Progress</h2>
+        <h2 id="mode-title" data-icon="swords">Boss Progress</h2>
         <div class="summary">
           <div class="bar"><div id="fill"></div></div>
           <span id="overall" aria-live="polite"></span>
         </div>
         <button class="quiet" id="spoilers" aria-pressed="false" title="Show hidden bosses on this device"></button>
+      </div>
+      <div class="subhead" id="weekly" hidden>
+        <span id="week-info"></span>
+        <button id="set-week" data-icon="edit">Set rotation</button>
+      </div>
+      <div class="subhead" id="depth-guide" hidden>
+        <span>Tap to cycle <b>Clear</b> / <em>Everdark</em> / Empty</span>
+        <button id="rate" data-icon="edit">Update rating</button>
       </div>
       <div class="table-wrap">
         <table aria-label="Boss completions">
@@ -78,6 +99,30 @@
     <input readonly id="invite" aria-label="Tracker link">
     <button id="copy-link" class="primary" data-icon="copy">Copy tracker link</button>
     <p role="alert" id="message"></p>
+  </dialog>
+  <dialog id="editor" aria-labelledby="edit-title">
+    <button class="quiet close" aria-label="Close" data-icon="close"></button>
+    <h2 id="edit-title"></h2>
+    <form id="record-form">
+      <div id="fields"></div>
+      <p class="problem" role="alert"></p>
+      <button type="submit" class="primary">Save</button>
+    </form>
+  </dialog>
+  <dialog id="book" aria-labelledby="book-title">
+    <button class="quiet close" aria-label="Close" data-icon="close"></button>
+    <h2 id="book-title"></h2>
+    <div class="filters">
+      <select id="filter-player" aria-label="Filter by player"></select>
+      <select id="filter-mode" aria-label="Filter by mode">
+        <option value="">All modes</option>
+        <option value="normal">Normal</option>
+        <option value="everdark">Everdark</option>
+        <option value="deep">Deep of Night</option>
+      </select>
+      <button id="switch-book" class="outline"></button>
+    </div>
+    <div id="book-content"></div>
   </dialog>
   <div id="toast" role="status"></div>
   <noscript>Enable JavaScript to use the tracker.</noscript>
