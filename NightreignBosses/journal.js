@@ -132,9 +132,10 @@ function editRun(previous) {
   }
   function bossChoices() {
     const current = lord.value;
+    // Keep an existing result editable even when Normal's extra row is hidden.
+    const choices = bossesForMode(type.value, revealed || previous?.boss === lastBoss);
     lord.innerHTML = '<option value="">Select a boss…</option>' +
-      bosses.map(([name], i) => visibleBoss(i) && (type.value !== "everdark" || i < everdarkCount)
-        ? `<option value="${i}">${name}</option>` : "").join("") +
+      choices.map(([name], i) => `<option value="${i}">${name}</option>`).join("") +
       (type.value === "deep" && $("#result").value === "loss" ? '<option value="-1">Unknown boss</option>' : "");
     lord.value = current;
     if (lord.selectedIndex < 0) lord.selectedIndex = 0;
@@ -182,7 +183,7 @@ function renderBook() {
   const filter = $("#filter-mode").value;
   const entries = (state.events || []).filter(e => {
     if (e.kind === "rating") return (!filter || filter === "deep") && (player === -1 || player === e.player);
-    return e.kind === "run" && visibleBoss(e.boss) && (!filter || modeOf(e) === filter)
+    return e.kind === "run" && (!filter || modeOf(e) === filter)
       && (player === -1 || e.team.some(m => m.player === player));
   });
   $("#book-content").innerHTML = history ? renderHistory(entries.reverse())

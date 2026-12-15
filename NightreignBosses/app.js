@@ -77,11 +77,14 @@ let mode = "normal";
 let selected = 0;
 let progress;
 const modeLabels = { normal: "Normal", everdark: "Everdark", deep: "Deep of Night" };
-const visibleBoss = i => i !== lastBoss || revealed;
+function bossesForMode(view, showExtra = revealed) {
+  if (view === "everdark") return bosses.slice(0, everdarkCount);
+  if (view === "normal" && !showExtra) return bosses.slice(0, lastBoss);
+  return bosses;
+}
 const percent = (n, total) => total ? Math.round(n / total * 100) + "%" : "—";
 const number = n => n.toLocaleString("en-GB");
 const depthName = rating => depthNames[depthOf(rating) - 1];
-const visibleRuns = () => progress.runs.filter(run => visibleBoss(run.boss));
 const rotation = () => state.rotation?.week === rotationWeek() ? state.rotation.bosses : [];
 
 function portrait(i, ed) {
@@ -94,7 +97,7 @@ function portrait(i, ed) {
 
 function renderRatings() {
   const wins = players.map(() => 0);
-  for (const run of visibleRuns()) {
+  for (const run of progress.runs) {
     if (run.depth && run.win) run.team.forEach(m => wins[m.player]++);
   }
   $("#ratings").innerHTML = progress.ratings.map(({ current, peak }, i) => {
@@ -113,7 +116,7 @@ function renderRatings() {
 function makeTable() {
   const ed = mode === "everdark", deep = mode === "deep";
   const columns = deep ? depthNames : players;
-  const shown = bosses.slice(0, ed ? everdarkCount : revealed ? bosses.length : lastBoss);
+  const shown = bossesForMode(mode);
   document.body.dataset.mode = mode;
   document.querySelectorAll(".modes button").forEach(button =>
     button.setAttribute("aria-pressed", button.dataset.mode === mode));
@@ -121,7 +124,7 @@ function makeTable() {
     : deep ? icon("depth") + players[selected] + "’s Depths" : icon("swords") + "Boss Progress";
   $("#ratings").hidden = $("#depth-guide").hidden = !deep;
   $("#weekly").hidden = !ed;
-  $("#spoilers").hidden = ed;
+  $("#spoilers").hidden = mode !== "normal";
   $("#spoilers").innerHTML = icon(revealed ? "eye" : "eyeOff") + (revealed ? "Spoilers on" : "Spoilers off");
   $("#spoilers").setAttribute("aria-pressed", revealed);
   $("#spoilers").title = revealed ? "Hide spoilers" : "Reveal hidden bosses for this visit";

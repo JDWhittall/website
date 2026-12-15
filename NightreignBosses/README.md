@@ -12,7 +12,7 @@ Open [the tracker](https://jdwhittall.com/NightreignBosses/) to join the same Fi
 
 - Wait for **Live sync** before editing. If the connection drops, edits pause until Firebase reconnects. The tracker ignores old local saves and never uploads them.
 - Tick players under **Playing** and click **Roll Nightfarers**. Locks keep a pick across rolls. **Force unique** prevents repeats and clears conflicting unlocked picks when switched on.
-- **Spoilers off** hides the extra boss from the page and totals. Revealing the boss only affects the current page until reload.
+- **Spoilers off** hides the extra boss from the Normal grid, totals and new Normal expedition choices. Revealing it only affects your browser tab until reload. Other modes, History and Stats always show their full results.
 
 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) serves the static files. [Firebase Realtime Database](https://firebase.google.com/docs/database/rest/retrieve-data#streaming-from-the-rest-api) stores progress and streams changes to open browsers. The existing database rules require each save to increment the revision, so the browser can retry edits made at the same time.
 
@@ -29,7 +29,7 @@ Open [the tracker](https://jdwhittall.com/NightreignBosses/) to join the same Fi
 
 **Deep of Night** shows personal depth, progress to the next depth, best recorded depth and logged wins. Choose a player card to switch the matrix and use **Update rating** to enter a starting rating. The [rating thresholds](https://eldenring.wiki.gg/wiki/Nightreign%3ADeep_of_Night) for depths I–V are 0, 1,000, 2,000, 4,000 and 6,000. A gold tick shows a clear. A purple tick shows an Everdark victory, available for eligible bosses from depth II. Tap repeatedly to cycle through the available states.
 
-Logging an Everdark win in Deep of Night credits both grids and counts as one Deep of Night run. A later standard victory keeps the purple tick. The spoiler setting hides the extra boss and its expeditions from lists and win statistics. Personal ratings still reflect the scores you entered.
+Logging an Everdark win in Deep of Night credits both grids and counts as one Deep of Night run. A later standard victory keeps the purple tick.
 
 ## Storage and testing
 
